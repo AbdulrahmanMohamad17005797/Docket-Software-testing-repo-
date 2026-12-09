@@ -18,7 +18,7 @@ Running 3 tests using 1 worker
       13 |     await sheet(page).getByLabel('Title').fill(newTitle);
       14 |     await sheet(page).getByLabel('Assignee').selectOption({ label: 'Bob Member' });
       15 |     await sheet(page).getByRole('radio', { name: 'High' }).check();
-        at /home/claude/m3/fixed/task-management-milestone3/frontend/e2e/us7-edit-task.spec.js:12:69
+        at frontend/e2e/us7-edit-task.spec.js:12:69
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/us7-edit-task-US7-FR7---th-91487-et-and-only-Bob-is-notified-chromium/test-failed-1.png
@@ -52,7 +52,7 @@ Running 3 tests using 1 worker
       34 |     await sheet(page).getByLabel('Title').fill('');
       35 |     await sheet(page).getByRole('button', { name: 'Save changes' }).click();
       36 |
-        at /home/claude/m3/fixed/task-management-milestone3/frontend/e2e/us7-edit-task.spec.js:33:69
+        at frontend/e2e/us7-edit-task.spec.js:33:69
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/us7-edit-task-US7-FR7---th-68d35-and-the-task-keeps-its-name-chromium/test-failed-1.png

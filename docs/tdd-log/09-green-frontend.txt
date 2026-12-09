@@ -1,5 +1,5 @@
 
- RUN  v2.1.9 /home/claude/m3/fixed/task-management-milestone3/frontend
+ RUN  v2.1.9 frontend
 
  ✓ src/pages/Workspace.test.jsx (18 tests) 1803ms
  ✓ src/components/TaskSheet.test.jsx (19 tests) 925ms

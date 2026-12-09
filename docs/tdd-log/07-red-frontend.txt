@@ -1,5 +1,5 @@
 
- RUN  v2.1.9 /home/claude/m3/fixed/task-management-milestone3/frontend
+ RUN  v2.1.9 frontend
 
  ✓ src/pages/Workspace.test.jsx (18 tests) 1837ms
  ❯ src/components/TaskSheet.test.jsx (19 tests | 2 failed) 847ms
@@ -886,20 +886,20 @@ Ignored nodes: comments, script, style
  FAIL  src/components/TaskEditForm.test.jsx [ src/components/TaskEditForm.test.jsx ]
 Error: Failed to resolve import "./TaskEditForm" from "src/components/TaskEditForm.test.jsx". Does the file exist?
   Plugin: vite:import-analysis
-  File: /home/claude/m3/fixed/task-management-milestone3/frontend/src/components/TaskEditForm.test.jsx:6:38
+  File: frontend/src/components/TaskEditForm.test.jsx:6:38
   4  |  const __vi_import_2__ = await import('@testing-library/user-event')
   5  |  const __vi_import_3__ = await import('../api/client')
   6  |  const __vi_import_4__ = await import('./TaskEditForm')
      |                                       ^
   7  |  const __vi_import_5__ = await import('../test/fixtures')
   8  |  
- ❯ TransformPluginContext._formatError ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41
- ❯ TransformPluginContext.error ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16
- ❯ normalizeUrl ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23
- ❯ ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
- ❯ TransformPluginContext.transform ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7
- ❯ PluginContainer.transform ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18
- ❯ loadAndTransform ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27
+ ❯ TransformPluginContext._formatError node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23
+ ❯ node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7
+ ❯ PluginContainer.transform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
 
@@ -1452,10 +1452,10 @@ Ignored nodes: comments, script, style
     [36m</aside>[39m
   [36m</div>[39m
 [36m</body>[39m
- ❯ Object.getElementError ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/config.js:37:19
- ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
- ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
- ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
  ❯ src/components/TaskSheet.test.jsx:182:34
     180|     const { onChanged, onAnnounce } = setup(manager);
     181|     await screen.findByText('Started');
@@ -1793,10 +1793,10 @@ Ignored nodes: comments, script, style
     [36m</aside>[39m
   [36m</div>[39m
 [36m</body>[39m
- ❯ Object.getElementError ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/config.js:37:19
- ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
- ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
- ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
  ❯ src/components/TaskSheet.test.jsx:202:19
     200|     await screen.findByText('Started');
     201|     expect(screen.queryByRole('button', { name: 'Edit details' })).not…

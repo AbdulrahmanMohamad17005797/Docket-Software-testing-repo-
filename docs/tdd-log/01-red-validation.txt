@@ -100,8 +100,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 
@@ -121,8 +121,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 
@@ -142,8 +142,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 
@@ -163,8 +163,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 
@@ -184,8 +184,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 
@@ -205,8 +205,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 
@@ -226,8 +226,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 
@@ -247,8 +247,8 @@ FAIL tests/domain/taskEdit.test.js
           48 | });
 
       at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
-      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
-      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (node_modules/expect/build/index.js:320:21)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
       at toThrow (tests/domain/taskEdit.test.js:45:51)
 

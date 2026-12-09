@@ -46,6 +46,7 @@ The tests use the same wiring with in-memory repositories (`tests/support`).
 | GET | `/api/projects/:id/tasks` | project members | task list |
 | POST | `/api/tasks` | manager | FR1 create and assign |
 | DELETE | `/api/tasks/:id` | manager | delete a task |
+| PATCH | `/api/tasks/:id` | manager | FR7 edit details / reassign (Milestone 3) |
 | PATCH | `/api/tasks/:id/status` | assignee | FR2 next status |
 | GET / POST | `/api/tasks/:id/comments` | project members | FR3 comments |
 | GET | `/api/notifications` | logged in | FR4 my notifications |
@@ -65,6 +66,7 @@ Errors always come back as `{ "error": "message" }` with 400, 401, 403 or 404.
 | Kirolous Bassem | FR4, NFR4 | `NotificationService`, `TaskEventBus`, `domain/notificationFactory.js`, `container.js` | `notifications.test.js`, `eventBus.test.js`, `domain/notificationFactory.test.js` |
 | Zeyad Mahmoud | FR5, NFR5 | `RecurrenceService`, `domain/recurrence.js`, `RecurrenceScheduler`, CI | `recurrence.test.js`, `domain/recurrence.test.js` |
 | Omar Osama | FR6, NFR6 | `ReportService`, `domain/report.js`, `domain/projectAccess.js` | `report.test.js`, `domain/report.test.js`, `taskQueries.test.js` |
+| Milestone 3 (TDD, see `../docs/TDD.md`) | FR7, NFR1 | `TaskService.update`, `domain/taskValidation.js` (`validateTaskChanges`) | `editTask.test.js`, `domain/taskEdit.test.js` |
 
 NFR6 (browsers and 360 px screens) belongs to the frontend; see `../frontend/e2e/nfr6-responsive.spec.js`.
 
