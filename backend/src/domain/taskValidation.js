@@ -31,6 +31,20 @@ const parseDueDate = (input) => ({ ...input, dueDate: parseDate(input.dueDate) }
  */
 const normalizeTaskInput = pipe(trimText, applyDefaults, parseDueDate);
 
+/*
+ * The rules shared by creating (FR1) and editing (FR7) a task, written once (DRY).
+ * Each rule checks one cleaned value and fails fast with a 400.
+ */
+const assertTitle = (title) => { if (!title) throw new ValidationError('Title is required'); };
+const assertDueDate = (dueDate, now) => {
+  if (!dueDate) throw new ValidationError('A valid due date is required');
+  if (dueDate < startOfDayUTC(now)) throw new ValidationError('Due date cannot be in the past');
+};
+const assertPriority = (priority) => {
+  if (!PRIORITIES.includes(priority)) throw new ValidationError('Priority must be low, medium or high');
+};
+const assertAssignee = (assigneeId) => { if (!assigneeId) throw new ValidationError('Assignee is required'); };
+
 /**
  * FR1 acceptance criteria: a missing title, a past due date, or an unknown priority/recurrence is rejected (400).
  *
@@ -42,14 +56,25 @@ const normalizeTaskInput = pipe(trimText, applyDefaults, parseDueDate);
 function validateNewTask(input, now) {
   const task = normalizeTaskInput(input);
 
-  if (!task.title) throw new ValidationError('Title is required');
-  if (!task.dueDate) throw new ValidationError('A valid due date is required');
-  if (task.dueDate < startOfDayUTC(now)) throw new ValidationError('Due date cannot be in the past');
-  if (!PRIORITIES.includes(task.priority)) throw new ValidationError('Priority must be low, medium or high');
+  assertTitle(task.title);
+  assertDueDate(task.dueDate, now);
+  assertPriority(task.priority);
   if (!RECURRENCES.includes(task.recurrence)) throw new ValidationError('Recurrence must be none, daily or weekly');
 
   return task;
 }
+
+/*
+ * FR7: each editable field = how to clean it + which rule it must pass.
+ * A table instead of five if-blocks (declarative); adding an editable field is one new line.
+ */
+const EDITABLE_FIELDS = Object.freeze({
+  title: { clean: (value) => String(value ?? '').trim(), check: assertTitle },
+  description: { clean: (value) => String(value ?? '').trim(), check: () => {} },
+  dueDate: { clean: parseDate, check: assertDueDate },
+  priority: { clean: (value) => value, check: assertPriority },
+  assigneeId: { clean: (value) => String(value ?? ''), check: assertAssignee },
+});
 
 /**
  * FR7 — checks the changes a manager sends when editing a task.
@@ -61,31 +86,15 @@ function validateNewTask(input, now) {
  * modifies: nothing
  */
 function validateTaskChanges(input, now) {
-  const changes = {};
+  const sentFields = Object.keys(EDITABLE_FIELDS).filter((field) => field in input);
+  if (sentFields.length === 0) throw new ValidationError('Nothing to change');
 
-  if ('title' in input) {
-    changes.title = String(input.title ?? '').trim();
-    if (!changes.title) throw new ValidationError('Title is required');
-  }
-  if ('description' in input) {
-    changes.description = String(input.description ?? '').trim();
-  }
-  if ('dueDate' in input) {
-    changes.dueDate = parseDate(input.dueDate);
-    if (!changes.dueDate) throw new ValidationError('A valid due date is required');
-    if (changes.dueDate < startOfDayUTC(now)) throw new ValidationError('Due date cannot be in the past');
-  }
-  if ('priority' in input) {
-    changes.priority = input.priority;
-    if (!PRIORITIES.includes(changes.priority)) throw new ValidationError('Priority must be low, medium or high');
-  }
-  if ('assigneeId' in input) {
-    changes.assigneeId = String(input.assigneeId ?? '');
-    if (!changes.assigneeId) throw new ValidationError('Assignee is required');
-  }
-
-  if (Object.keys(changes).length === 0) throw new ValidationError('Nothing to change');
-  return changes;
+  return Object.fromEntries(sentFields.map((field) => {
+    const { clean, check } = EDITABLE_FIELDS[field];
+    const value = clean(input[field]);
+    check(value, now);
+    return [field, value];
+  }));
 }
 
 module.exports = { normalizeTaskInput, validateNewTask, validateTaskChanges };
