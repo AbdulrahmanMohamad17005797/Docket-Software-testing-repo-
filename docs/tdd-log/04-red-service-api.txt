@@ -1,0 +1,168 @@
+FAIL tests/editTask.test.js
+  US7 / FR7 - the manager edits a task
+    ✕ AC1: the changed fields are saved and the others stay the same (5 ms)
+    ✕ AC2: an invalid change is rejected (400) and nothing is changed (side-effect check) (1 ms)
+    ✕ AC3: reassigning gives exactly one notification, to the new assignee only (1 ms)
+    ✕ AC3: an edit without a new assignee sends no notification (1 ms)
+    ✕ AC4: an assignee outside the project is rejected (400) (1 ms)
+    ✕ AC5: a member gets 403, a manager of another project gets 403, an unknown task gives 404 (1 ms)
+    ✕ AC6: a finished (Done) task cannot be edited (400) (1 ms)
+  US7 over HTTP + NFR1
+    ✕ PATCH /api/tasks/:id as the manager → 200 with the updated task (32 ms)
+    ✕ NFR1: a member gets 403 from the role check, and the task is unchanged (6 ms)
+    ✕ a bad change answers 400 with { error } in the usual format (5 ms)
+
+  ● US7 / FR7 - the manager edits a task › AC1: the changed fields are saved and the others stay the same
+
+    TypeError: s.services.taskService.update is not a function
+
+      10 |     const s = await createScenario();
+      11 |     const task = await s.newTask({ title: 'Old', description: 'keep me', priority: 'low' });
+    > 12 |     const updated = await s.services.taskService.update(s.manager, task.id, { title: 'New', priority: 'high' });
+         |                                                  ^
+      13 |     expect(updated).toMatchObject({
+      14 |       id: task.id, title: 'New', priority: 'high', description: 'keep me', status: 'To Do', assigneeId: s.alice.id,
+      15 |     });
+
+      at Object.update (tests/editTask.test.js:12:50)
+
+  ● US7 / FR7 - the manager edits a task › AC2: an invalid change is rejected (400) and nothing is changed (side-effect check)
+
+    TypeError: s.services.taskService.update is not a function
+
+      20 |     const s = await createScenario();
+      21 |     const task = await s.newTask({ title: 'Stay' });
+    > 22 |     await expect(s.services.taskService.update(s.manager, task.id, { title: '', priority: 'high' }))
+         |                                         ^
+      23 |       .rejects.toMatchObject({ status: 400 });
+      24 |     expect(await s.repositories.taskRepository.findById(task.id)).toMatchObject({ title: 'Stay', priority: 'medium' });
+      25 |   });
+
+      at Object.update (tests/editTask.test.js:22:41)
+
+  ● US7 / FR7 - the manager edits a task › AC3: reassigning gives exactly one notification, to the new assignee only
+
+    TypeError: s.services.taskService.update is not a function
+
+      29 |     const task = await s.newTask();
+      30 |     const aliceBefore = (await unreadFor(s, s.alice)).length;
+    > 31 |     const updated = await s.services.taskService.update(s.manager, task.id, { assigneeId: s.bob.id });
+         |                                                  ^
+      32 |     expect(updated).toMatchObject({ assigneeId: s.bob.id, assigneeName: 'Bob' });
+      33 |     const bobs = await unreadFor(s, s.bob);
+      34 |     expect(bobs).toHaveLength(1);
+
+      at Object.update (tests/editTask.test.js:31:50)
+
+  ● US7 / FR7 - the manager edits a task › AC3: an edit without a new assignee sends no notification
+
+    TypeError: s.services.taskService.update is not a function
+
+      41 |     const task = await s.newTask();
+      42 |     const before = (await unreadFor(s, s.alice)).length;
+    > 43 |     await s.services.taskService.update(s.manager, task.id, { title: 'Renamed' });
+         |                                  ^
+      44 |     await s.services.taskService.update(s.manager, task.id, { assigneeId: s.alice.id }); // same person
+      45 |     expect(await unreadFor(s, s.alice)).toHaveLength(before);
+      46 |   });
+
+      at Object.update (tests/editTask.test.js:43:34)
+
+  ● US7 / FR7 - the manager edits a task › AC4: an assignee outside the project is rejected (400)
+
+    TypeError: s.services.taskService.update is not a function
+
+      49 |     const s = await createScenario();
+      50 |     const task = await s.newTask();
+    > 51 |     await expect(s.services.taskService.update(s.manager, task.id, { assigneeId: s.carol.id }))
+         |                                         ^
+      52 |       .rejects.toMatchObject({ status: 400, message: 'Assignee must be a member of the project' });
+      53 |   });
+      54 |
+
+      at Object.update (tests/editTask.test.js:51:41)
+
+  ● US7 / FR7 - the manager edits a task › AC5: a member gets 403, a manager of another project gets 403, an unknown task gives 404
+
+    TypeError: taskService.update is not a function
+
+      58 |     const other = await s.addUser('Omar', 'manager');
+      59 |     const { taskService } = s.services;
+    > 60 |     await expect(taskService.update(s.alice, task.id, { title: 'x' })).rejects.toMatchObject({ status: 403 });
+         |                              ^
+      61 |     await expect(taskService.update(other, task.id, { title: 'x' })).rejects.toMatchObject({ status: 403 });
+      62 |     await expect(taskService.update(s.manager, 'nope', { title: 'x' })).rejects.toMatchObject({ status: 404 });
+      63 |   });
+
+      at Object.update (tests/editTask.test.js:60:30)
+
+  ● US7 / FR7 - the manager edits a task › AC6: a finished (Done) task cannot be edited (400)
+
+    TypeError: s.services.taskService.update is not a function
+
+      66 |     const s = await createScenario();
+      67 |     const task = await s.addTask({ status: 'Done' });
+    > 68 |     await expect(s.services.taskService.update(s.manager, task.id, { title: 'x' }))
+         |                                         ^
+      69 |       .rejects.toMatchObject({ status: 400, message: 'A finished task cannot be edited' });
+      70 |   });
+      71 | });
+
+      at Object.update (tests/editTask.test.js:68:41)
+
+  ● US7 over HTTP + NFR1 › PATCH /api/tasks/:id as the manager → 200 with the updated task
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      77 |     const res = await request(s.app).patch(`/api/tasks/${task.id}`).set(s.authFor(s.manager))
+      78 |       .send({ title: 'Via API', assigneeId: s.bob.id });
+    > 79 |     expect(res.status).toBe(200);
+         |                        ^
+      80 |     expect(res.body).toMatchObject({ title: 'Via API', assigneeName: 'Bob' });
+      81 |   });
+      82 |
+
+      at Object.toBe (tests/editTask.test.js:79:24)
+
+  ● US7 over HTTP + NFR1 › NFR1: a member gets 403 from the role check, and the task is unchanged
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      85 |     const task = await s.newTask({ title: 'Mine' });
+      86 |     const res = await request(s.app).patch(`/api/tasks/${task.id}`).set(s.authFor(s.alice)).send({ title: 'Hacked' });
+    > 87 |     expect(res.status).toBe(403);
+         |                        ^
+      88 |     expect((await s.repositories.taskRepository.findById(task.id)).title).toBe('Mine');
+      89 |   });
+      90 |
+
+      at Object.toBe (tests/editTask.test.js:87:24)
+
+  ● US7 over HTTP + NFR1 › a bad change answers 400 with { error } in the usual format
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      93 |     const task = await s.newTask();
+      94 |     const res = await request(s.app).patch(`/api/tasks/${task.id}`).set(s.authFor(s.manager)).send({ dueDate: '2000-01-01' });
+    > 95 |     expect(res.status).toBe(400);
+         |                        ^
+      96 |     expect(res.body).toEqual({ error: 'Due date cannot be in the past' });
+      97 |   });
+      98 | });
+
+      at Object.toBe (tests/editTask.test.js:95:24)
+
+Test Suites: 1 failed, 1 total
+Tests:       10 failed, 10 total
+Snapshots:   0 total
+Time:        0.641 s
+Ran all test suites matching /tests\/editTask.test.js/i.
