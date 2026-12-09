@@ -59,8 +59,7 @@ class TaskService {
     const project = await requireProject(this.projectRepository, input.projectId);
     assertManager(project, manager);
     const fields = validateNewTask(input, this.clock.now());
-    const assignee = findMember(project, input.assigneeId);
-    if (!assignee) throw new ValidationError('Assignee must be a member of the project');
+    const assignee = this.#requireAssignee(project, input.assigneeId);
 
     const task = await this.taskRepository.create({
       title: fields.title,
@@ -114,9 +113,7 @@ class TaskService {
 
     const changes = validateTaskChanges(input, this.clock.now());
     if (changes.assigneeId) {
-      const assignee = findMember(project, changes.assigneeId);
-      if (!assignee) throw new ValidationError('Assignee must be a member of the project');
-      changes.assigneeName = assignee.name;
+      changes.assigneeName = this.#requireAssignee(project, changes.assigneeId).name;
     }
 
     const updated = await this.taskRepository.update(task.id, changes);
@@ -171,6 +168,12 @@ class TaskService {
     const task = await this.taskRepository.findById(taskId);
     if (!task) throw new NotFoundError('Task not found');
     return task;
+  }
+
+  #requireAssignee(project, assigneeId) {
+    const assignee = findMember(project, assigneeId);
+    if (!assignee) throw new ValidationError('Assignee must be a member of the project');
+    return assignee;
   }
 
   async #requireManagedTask(manager, taskId) {
