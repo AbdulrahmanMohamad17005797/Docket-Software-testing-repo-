@@ -51,4 +51,41 @@ function validateNewTask(input, now) {
   return task;
 }
 
-module.exports = { normalizeTaskInput, validateNewTask };
+/**
+ * FR7 — checks the changes a manager sends when editing a task.
+ * Only the fields that are sent are checked and returned; status, recurrence and project cannot change here.
+ *
+ * requires: input is the raw request body; now is a Date
+ * effects:  returns a NEW object with only the cleaned editable fields that were sent
+ * throws:   ValidationError (400) for the first rule that fails, or when nothing editable was sent
+ * modifies: nothing
+ */
+function validateTaskChanges(input, now) {
+  const changes = {};
+
+  if ('title' in input) {
+    changes.title = String(input.title ?? '').trim();
+    if (!changes.title) throw new ValidationError('Title is required');
+  }
+  if ('description' in input) {
+    changes.description = String(input.description ?? '').trim();
+  }
+  if ('dueDate' in input) {
+    changes.dueDate = parseDate(input.dueDate);
+    if (!changes.dueDate) throw new ValidationError('A valid due date is required');
+    if (changes.dueDate < startOfDayUTC(now)) throw new ValidationError('Due date cannot be in the past');
+  }
+  if ('priority' in input) {
+    changes.priority = input.priority;
+    if (!PRIORITIES.includes(changes.priority)) throw new ValidationError('Priority must be low, medium or high');
+  }
+  if ('assigneeId' in input) {
+    changes.assigneeId = String(input.assigneeId ?? '');
+    if (!changes.assigneeId) throw new ValidationError('Assignee is required');
+  }
+
+  if (Object.keys(changes).length === 0) throw new ValidationError('Nothing to change');
+  return changes;
+}
+
+module.exports = { normalizeTaskInput, validateNewTask, validateTaskChanges };
