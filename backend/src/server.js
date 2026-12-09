@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const config = require('./config');
 const { buildContainer } = require('./container');
 const { createApp } = require('./api/app');
@@ -15,7 +17,12 @@ async function main() {
     schedule: config.recurrenceCron,
   }).start();
 
-  createApp(container).listen(config.port, () => console.log(`API listening on http://localhost:${config.port}`));
+  // Serve the built front end too, when it exists (production / deployment): one service, one address.
+  const staticDir = fs.existsSync(path.join(config.frontendDist, 'index.html')) ? config.frontendDist : undefined;
+
+  createApp({ ...container, staticDir }).listen(config.port, () => {
+    console.log(`API listening on http://localhost:${config.port}${staticDir ? ' (also serving the front end)' : ''}`);
+  });
 }
 
 main().catch((error) => {

@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
@@ -11,12 +12,14 @@ const reportRoutes = require('./routes/report.routes');
 /**
  * API layer (Figure 1): builds the Express app.
  *
- * requires: container = { services, tokenService } from buildContainer
+ * requires: container = { services, tokenService } from buildContainer;
+ *           staticDir (optional) = folder of the built React app (frontend/dist), used in production
  * effects:  returns an Express app; /api/health and /api/auth are public,
- *           every other /api route needs a valid Bearer token
+ *           every other /api route needs a valid Bearer token;
+ *           with staticDir, every other GET returns the React app (one service for the whole system)
  * modifies: nothing
  */
-function createApp({ services, tokenService }) {
+function createApp({ services, tokenService, staticDir }) {
   const app = express();
   app.use(cors());
   app.use(express.json());
@@ -30,6 +33,12 @@ function createApp({ services, tokenService }) {
   app.use('/api', commentRoutes(services));
   app.use('/api', notificationRoutes(services));
   app.use('/api', reportRoutes(services));
+
+  if (staticDir) {
+    app.use(express.static(staticDir));
+    // Any page that is not an API call (e.g. a reload on /inbox) gets the React app, which shows the right view.
+    app.get(/^\/(?!api(\/|$)).*/, (_req, res) => res.sendFile(path.join(staticDir, 'index.html')));
+  }
 
   app.use(notFound);
   app.use(errorHandler);
