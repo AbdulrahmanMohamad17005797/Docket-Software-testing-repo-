@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { fieldForError } from '../domain/errors';
-import { PRIORITIES } from '../domain/stages';
 import InlineMessage from './ui/InlineMessage';
+import PriorityInput from './ui/PriorityInput';
 
 const EDITABLE = ['title', 'description', 'assigneeId', 'dueDate', 'priority'];
 
@@ -78,17 +78,7 @@ export default function TaskEditForm({ task, project, onSaved, onCancel }) {
             aria-invalid={invalid('dueDate')} aria-describedby={describe('dueDate')} />
         </div>
       </div>
-      <fieldset className="priority-input">
-        <legend className="field__label">Priority</legend>
-        <div className="seg">
-          {PRIORITIES.map((priority) => (
-            <label key={priority.value} className="seg__opt">
-              <input type="radio" name={`${uid}-priority`} value={priority.value} checked={form.priority === priority.value} onChange={set('priority')} />
-              <span>{priority.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <PriorityInput name={`${uid}-priority`} value={form.priority} onChange={set('priority')} />
       <InlineMessage id={ids.error}>{error?.message}</InlineMessage>
       <div className="editform__actions">
         <button type="submit" className="btn btn--primary" aria-disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>

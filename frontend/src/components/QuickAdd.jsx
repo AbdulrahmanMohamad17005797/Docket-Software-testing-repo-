@@ -2,8 +2,9 @@ import { useId, useState } from 'react';
 import { api } from '../api/client';
 import { fieldForError } from '../domain/errors';
 import { todayInputValue } from '../domain/dates';
-import { PRIORITIES, RECURRENCES } from '../domain/stages';
+import { RECURRENCES } from '../domain/stages';
 import InlineMessage from './ui/InlineMessage';
+import PriorityInput from './ui/PriorityInput';
 
 const blank = () => ({ title: '', assigneeId: '', dueDate: todayInputValue(), priority: 'medium', description: '', recurrence: 'none' });
 
@@ -64,17 +65,7 @@ export default function QuickAdd({ project, titleRef, onCreated }) {
           <input id={ids.dueDate} type="date" className="input" value={form.dueDate} onChange={set('dueDate')}
             aria-invalid={invalid('dueDate')} aria-describedby={describe('dueDate')} />
         </div>
-        <fieldset className="priority-input">
-          <legend className="field__label">Priority</legend>
-          <div className="seg">
-            {PRIORITIES.map((priority) => (
-              <label key={priority.value} className="seg__opt">
-                <input type="radio" name={`${uid}-priority`} value={priority.value} checked={form.priority === priority.value} onChange={set('priority')} />
-                <span>{priority.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <PriorityInput name={`${uid}-priority`} value={form.priority} onChange={set('priority')} />
         <button type="submit" className="btn btn--primary" aria-disabled={busy}>{busy ? 'Adding…' : 'Add task'}</button>
       </div>
 

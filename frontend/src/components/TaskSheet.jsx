@@ -133,23 +133,23 @@ export default function TaskSheet({ task, project, user, isManager, busy, onClos
           <TaskEditForm task={task} project={project} onSaved={saved} onCancel={() => setEditing(false)} />
         ) : (
           <>
-          <dl className="facts">
-            <dt>Assignee</dt><dd><Person name={task.assigneeName} /></dd>
-            <dt>Due</dt><dd>{due.detail ? `${due.text} · ${due.detail}` : due.text}</dd>
-            <dt>Priority</dt><dd><PriorityMark priority={task.priority} /></dd>
-            <dt>Repeat</dt>
-            <dd>
-              {isManager ? (
-                <>
-                  <label className="sr-only" htmlFor={`${uid}-repeat`}>Repeat</label>
-                  <select id={`${uid}-repeat`} className="select select--inline" value={repeat} onChange={changeRepeat}>
-                    {RECURRENCES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                  </select>
-                </>
-              ) : RECURRENCE[task.recurrence]?.label}
-            </dd>
-          </dl>
-          {task.description ? <p className="sheet__desc">{task.description}</p> : <p className="sheet__hint">No description.</p>}
+            <dl className="facts">
+              <dt>Assignee</dt><dd><Person name={task.assigneeName} /></dd>
+              <dt>Due</dt><dd>{due.detail ? `${due.text} · ${due.detail}` : due.text}</dd>
+              <dt>Priority</dt><dd><PriorityMark priority={task.priority} /></dd>
+              <dt>Repeat</dt>
+              <dd>
+                {isManager ? (
+                  <>
+                    <label className="sr-only" htmlFor={`${uid}-repeat`}>Repeat</label>
+                    <select id={`${uid}-repeat`} className="select select--inline" value={repeat} onChange={changeRepeat}>
+                      {RECURRENCES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                  </>
+                ) : RECURRENCE[task.recurrence]?.label}
+              </dd>
+            </dl>
+            {task.description ? <p className="sheet__desc">{task.description}</p> : <p className="sheet__hint">No description.</p>}
             {canEdit && (
               <div className="sheet__edit">
                 <button type="button" className="btn btn--sm" onClick={() => setEditing(true)}>Edit details</button>
