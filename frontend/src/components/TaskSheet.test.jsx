@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { api } from '../api/client';
 import TaskSheet from './TaskSheet';
-import { alice, bob, makeTask, manager } from '../test/fixtures';
+import { alice, bob, makeProject, makeTask, manager } from '../test/fixtures';
 
 vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listComments: vi.fn(), addComment: vi.fn(), setRecurrence: vi.fn(), deleteTask: vi.fn() },
+  api: { listComments: vi.fn(), addComment: vi.fn(), setRecurrence: vi.fn(), deleteTask: vi.fn(), updateTask: vi.fn() },
 }));
 
 const comments = [
@@ -17,7 +17,7 @@ const comments = [
 
 const setup = (user, task = makeTask()) => {
   const handlers = { onClose: vi.fn(), onAdvance: vi.fn(), onChanged: vi.fn(), onDeleted: vi.fn(), onAnnounce: vi.fn() };
-  render(<TaskSheet task={task} user={user} isManager={user.role === 'manager'} busy={false} {...handlers} />);
+  render(<TaskSheet task={task} project={makeProject()} user={user} isManager={user.role === 'manager'} busy={false} {...handlers} />);
   return handlers;
 };
 
@@ -171,5 +171,34 @@ describe('closing', () => {
     setup(alice);
     expect(screen.getByRole('heading', { name: 'Write docs' })).toHaveFocus();
     await screen.findByText('Started');
+  });
+});
+
+describe('US7 / FR7 - editing from the task panel', () => {
+  test('a manager opens the edit form, saves, and the list is refreshed and announced', async () => {
+    api.updateTask.mockResolvedValue(makeTask({ title: 'Renamed' }));
+    const { onChanged, onAnnounce } = setup(manager);
+    await screen.findByText('Started');
+    await userEvent.click(screen.getByRole('button', { name: 'Edit details' }));
+    await userEvent.clear(screen.getByLabelText('Title'));
+    await userEvent.type(screen.getByLabelText('Title'), 'Renamed');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(api.updateTask).toHaveBeenCalledWith('t1', { title: 'Renamed' });
+    expect(onChanged).toHaveBeenCalled();
+    expect(onAnnounce).toHaveBeenCalledWith('Saved changes to “Renamed”');
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+  });
+
+  test('NFR1: a member never sees the edit control', async () => {
+    setup(alice);
+    await screen.findByText('Started');
+    expect(screen.queryByRole('button', { name: 'Edit details' })).not.toBeInTheDocument();
+  });
+
+  test('AC6: a finished task cannot be edited, and the panel says so', async () => {
+    setup(manager, makeTask({ status: 'Done' }));
+    await screen.findByText('Started');
+    expect(screen.queryByRole('button', { name: 'Edit details' })).not.toBeInTheDocument();
+    expect(screen.getByText('Finished tasks cannot be edited.')).toBeInTheDocument();
   });
 });

@@ -25,6 +25,16 @@ describe('API facade', () => {
     expect(JSON.parse(options.body)).toEqual({ title: 'x' });
   });
 
+  test('US7: updateTask sends PATCH /api/tasks/:id with only the given changes', async () => {
+    session.save({ token: 'TOKEN', user: { id: '1' } });
+    fetchMock.mockResolvedValue(reply(200, { id: 't1', title: 'New' }));
+    await expect(api.updateTask('t1', { title: 'New' })).resolves.toEqual({ id: 't1', title: 'New' });
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/tasks/t1');
+    expect(options.method).toBe('PATCH');
+    expect(JSON.parse(options.body)).toEqual({ title: 'New' });
+  });
+
   test('login is sent without an Authorization header', async () => {
     fetchMock.mockResolvedValue(reply(200, { token: 'T', user: {} }));
     await api.login({ email: 'a@b.c', password: 'secret' });

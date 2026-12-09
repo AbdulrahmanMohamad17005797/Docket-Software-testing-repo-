@@ -1,0 +1,1814 @@
+
+ RUN  v2.1.9 /home/claude/m3/fixed/task-management-milestone3/frontend
+
+ ✓ src/pages/Workspace.test.jsx (18 tests) 1837ms
+ ❯ src/components/TaskSheet.test.jsx (19 tests | 2 failed) 847ms
+   × US7 / FR7 - editing from the task panel > a manager opens the edit form, saves, and the list is refreshed and announced 130ms
+     → Unable to find an accessible element with the role "button" and name "Edit details"
+
+Here are the accessible roles:
+
+  complementary:
+
+  Name "Task details":
+  [36m<aside[39m
+    [33maria-label[39m=[32m"Task details"[39m
+    [33mclass[39m=[32m"sheet"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"sheet__head"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sheet__stage"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sheet__hint"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sheet__hint"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"comment__text"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"comment__text"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Write docs":
+  [36m<h2[39m
+    [33mclass[39m=[32m"sheet__title"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  Name "Comments (2)":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sheet__h"[39m
+    [33mid[39m=[32m":rm:-comments"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Close task":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Close task"[39m
+    [33mclass[39m=[32m"btn btn--quiet btn--icon"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Post comment":
+  [36m<button[39m
+    [33maria-disabled[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn"[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  Name "Delete task":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn--danger"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Stage":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Stage"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Details"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  Name "Comments (2)":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m":rm:-comments"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  Name "Manage task":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Manage task"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  term:
+
+  Name "":
+  [36m<dt />[39m
+
+  Name "":
+  [36m<dt />[39m
+
+  Name "":
+  [36m<dt />[39m
+
+  Name "":
+  [36m<dt />[39m
+
+  --------------------------------------------------
+  definition:
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Repeat":
+  [36m<select[39m
+    [33mclass[39m=[32m"select select--inline"[39m
+    [33mid[39m=[32m":rm:-repeat"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  option:
+
+  Name "Does not repeat":
+  [36m<option[39m
+    [33mvalue[39m=[32m"none"[39m
+  [36m/>[39m
+
+  Name "Every day":
+  [36m<option[39m
+    [33mvalue[39m=[32m"daily"[39m
+  [36m/>[39m
+
+  Name "Every week":
+  [36m<option[39m
+    [33mvalue[39m=[32m"weekly"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "Comments":
+  [36m<ol[39m
+    [33maria-label[39m=[32m"Comments"[39m
+    [33mclass[39m=[32m"comments"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  --------------------------------------------------
+  time:
+
+  Name "":
+  [36m<time[39m
+    [33mclass[39m=[32m"comment__time"[39m
+    [33mdatetime[39m=[32m"2026-11-05T10:00:00.000Z"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<time[39m
+    [33mclass[39m=[32m"comment__time"[39m
+    [33mdatetime[39m=[32m"2026-11-05T11:00:00.000Z"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Add a comment":
+  [36m<textarea[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33mclass[39m=[32m"textarea"[39m
+    [33mid[39m=[32m":rm:-comment"[39m
+    [33mrows[39m=[32m"2"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<aside[39m
+      [33maria-label[39m=[32m"Task details"[39m
+      [33mclass[39m=[32m"sheet"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sheet__head"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"sheet__stage"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"stage-glyph stage-glyph--todo"[39m
+              [33mfocusable[39m=[32m"false"[39m
+              [33mheight[39m=[32m"16"[39m
+              [33mviewBox[39m=[32m"0 0 20 20"[39m
+              [33mwidth[39m=[32m"16"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"10"[39m
+                [33mcy[39m=[32m"10"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mr[39m=[32m"7.25"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-width[39m=[32m"1.5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mTo Do[0m
+            [36m</span>[39m
+          [36m</p>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"sheet__title"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+          [36m>[39m
+            [0mWrite docs[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Close task"[39m
+          [33mclass[39m=[32m"btn btn--quiet btn--icon"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 5l10 10M15 5L5 15"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Stage"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mOnly Alice Member can move this task.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Details"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<dl[39m
+          [33mclass[39m=[32m"facts"[39m
+        [36m>[39m
+          [36m<dt>[39m
+            [0mAssignee[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"person"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"monogram"[39m
+              [36m>[39m
+                [0mAM[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mDue[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mSat 12 Dec[0m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mPriority[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"priority"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 14 14"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"1.5"[39m
+                  [33my[39m=[32m"8"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"8.5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"6"[39m
+                  [33my[39m=[32m"4.5"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"12"[39m
+                  [33mopacity[39m=[32m"0.4"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"10.5"[39m
+                  [33my[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mMedium[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mRepeat[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"sr-only"[39m
+              [33mfor[39m=[32m":rm:-repeat"[39m
+            [36m>[39m
+              [0mRepeat[0m
+            [36m</label>[39m
+            [36m<select[39m
+              [33mclass[39m=[32m"select select--inline"[39m
+              [33mid[39m=[32m":rm:-repeat"[39m
+            [36m>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"none"[39m
+              [36m>[39m
+                [0mDoes not repeat[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"daily"[39m
+              [36m>[39m
+                [0mEvery day[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"weekly"[39m
+              [36m>[39m
+                [0mEvery week[0m
+              [36m</option>[39m
+            [36m</select>[39m
+          [36m</dd>[39m
+        [36m</dl>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mNo description.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m":rm:-comments"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<h3[39m
+          [33mclass[39m=[32m"sheet__h"[39m
+          [33mid[39m=[32m":rm:-comments"[39m
+        [36m>[39m
+          [0mComments[0m
+          [0m (2)[0m
+        [36m</h3>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Comments"[39m
+          [33mclass[39m=[32m"comments"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T10:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 12:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mStarted[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mMona Manager[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T11:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 13:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mThanks[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ol>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"composer"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"field__label"[39m
+              [33mfor[39m=[32m":rm:-comment"[39m
+            [36m>[39m
+              [0mAdd a comment[0m
+            [36m</label>[39m
+            [36m<textarea[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33mclass[39m=[32m"textarea"[39m
+              [33mid[39m=[32m":rm:-comment"[39m
+              [33mrows[39m=[32m"2"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div>[39m
+            [36m<button[39m
+              [33maria-disabled[39m=[32m"false"[39m
+              [33mclass[39m=[32m"btn"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mPost comment[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Manage task"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"btn btn--danger"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M4.5 6h11M8 6V4h4v2M6 6l.7 10h6.6L14 6"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Delete task[0m
+        [36m</button>[39m
+      [36m</section>[39m
+    [36m</aside>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × US7 / FR7 - editing from the task panel > AC6: a finished task cannot be edited, and the panel says so 19ms
+     → Unable to find an element with the text: Finished tasks cannot be edited.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<aside[39m
+      [33maria-label[39m=[32m"Task details"[39m
+      [33mclass[39m=[32m"sheet"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sheet__head"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"sheet__stage"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"stage-glyph stage-glyph--done"[39m
+              [33mfocusable[39m=[32m"false"[39m
+              [33mheight[39m=[32m"16"[39m
+              [33mviewBox[39m=[32m"0 0 20 20"[39m
+              [33mwidth[39m=[32m"16"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"10"[39m
+                [33mcy[39m=[32m"10"[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mr[39m=[32m"7.25"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.6 10.2l2.4 2.4 4.5-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"#fbf9f3"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.8"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mDone[0m
+            [36m</span>[39m
+          [36m</p>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"sheet__title"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+          [36m>[39m
+            [0mWrite docs[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Close task"[39m
+          [33mclass[39m=[32m"btn btn--quiet btn--icon"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 5l10 10M15 5L5 15"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Stage"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mThis task is finished.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Details"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<dl[39m
+          [33mclass[39m=[32m"facts"[39m
+        [36m>[39m
+          [36m<dt>[39m
+            [0mAssignee[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"person"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"monogram"[39m
+              [36m>[39m
+                [0mAM[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mDue[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mSat 12 Dec[0m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mPriority[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"priority"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 14 14"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"1.5"[39m
+                  [33my[39m=[32m"8"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"8.5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"6"[39m
+                  [33my[39m=[32m"4.5"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"12"[39m
+                  [33mopacity[39m=[32m"0.4"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"10.5"[39m
+                  [33my[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mMedium[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mRepeat[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"sr-only"[39m
+              [33mfor[39m=[32m":ro:-repeat"[39m
+            [36m>[39m
+              [0mRepeat[0m
+            [36m</label>[39m
+            [36m<select[39m
+              [33mclass[39m=[32m"select select--inline"[39m
+              [33mid[39m=[32m":ro:-repeat"[39m
+            [36m>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"none"[39m
+              [36m>[39m
+                [0mDoes not repeat[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"daily"[39m
+              [36m>[39m
+                [0mEvery day[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"weekly"[39m
+              [36m>[39m
+                [0mEvery week[0m
+              [36m</option>[39m
+            [36m</select>[39m
+          [36m</dd>[39m
+        [36m</dl>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mNo description.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m":ro:-comments"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<h3[39m
+          [33mclass[39m=[32m"sheet__h"[39m
+          [33mid[39m=[32m":ro:-comments"[39m
+        [36m>[39m
+          [0mComments[0m
+          [0m (2)[0m
+        [36m</h3>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Comments"[39m
+          [33mclass[39m=[32m"comments"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T10:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 12:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mStarted[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mMona Manager[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T11:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 13:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mThanks[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ol>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"composer"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"field__label"[39m
+              [33mfor[39m=[32m":ro:-comment"[39m
+            [36m>[39m
+              [0mAdd a comment[0m
+            [36m</label>[39m
+            [36m<textarea[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33mclass[39m=[32m"textarea"[39m
+              [33mid[39m=[32m":ro:-comment"[39m
+              [33mrows[39m=[32m"2"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div>[39m
+            [36m<button[39m
+              [33maria-disabled[39m=[32m"false"[39m
+              [33mclass[39m=[32m"btn"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mPost comment[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Manage task"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"btn btn--danger"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M4.5 6h11M8 6V4h4v2M6 6l.7 10h6.6L14 6"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Delete task[0m
+        [36m</button>[39m
+      [36m</section>[39m
+    [36m</aside>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ✓ src/domain/taskView.test.js (14 tests) 11ms
+ ✓ src/components/Docket.test.jsx (10 tests) 295ms
+ ❯ src/components/TaskEditForm.test.jsx (0 test)
+ ✓ src/components/QuickAdd.test.jsx (6 tests) 413ms
+ ❯ src/api/client.test.js (9 tests | 1 failed) 11ms
+   × API facade > US7: updateTask sends PATCH /api/tasks/:id with only the given changes 4ms
+     → api.updateTask is not a function
+ ✓ src/components/FilterBar.test.jsx (8 tests) 270ms
+ ✓ src/components/TaskRow.test.jsx (11 tests) 223ms
+ ✓ src/components/ReportView.test.jsx (5 tests) 207ms
+ ✓ src/domain/dates.test.js (13 tests) 7ms
+ ✓ src/pages/LoginPage.test.jsx (4 tests) 414ms
+ ✓ src/components/InboxView.test.jsx (5 tests) 127ms
+ ✓ src/components/Masthead.test.jsx (5 tests) 185ms
+ ✓ src/domain/errors.test.js (7 tests) 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/TaskEditForm.test.jsx [ src/components/TaskEditForm.test.jsx ]
+Error: Failed to resolve import "./TaskEditForm" from "src/components/TaskEditForm.test.jsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/claude/m3/fixed/task-management-milestone3/frontend/src/components/TaskEditForm.test.jsx:6:38
+  4  |  const __vi_import_2__ = await import('@testing-library/user-event')
+  5  |  const __vi_import_3__ = await import('../api/client')
+  6  |  const __vi_import_4__ = await import('./TaskEditForm')
+     |                                       ^
+  7  |  const __vi_import_5__ = await import('../test/fixtures')
+  8  |  
+ ❯ TransformPluginContext._formatError ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41
+ ❯ TransformPluginContext.error ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16
+ ❯ normalizeUrl ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23
+ ❯ ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+ ❯ TransformPluginContext.transform ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7
+ ❯ PluginContainer.transform ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18
+ ❯ loadAndTransform ../../../src/task-management-milestone3/frontend/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/client.test.js > API facade > US7: updateTask sends PATCH /api/tasks/:id with only the given changes
+TypeError: api.updateTask is not a function
+ ❯ src/api/client.test.js:31:22
+     29|     session.save({ token: 'TOKEN', user: { id: '1' } });
+     30|     fetchMock.mockResolvedValue(reply(200, { id: 't1', title: 'New' })…
+     31|     await expect(api.updateTask('t1', { title: 'New' })).resolves.toEq…
+       |                      ^
+     32|     const [url, options] = fetchMock.mock.calls[0];
+     33|     expect(url).toBe('/api/tasks/t1');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/components/TaskSheet.test.jsx > US7 / FR7 - editing from the task panel > a manager opens the edit form, saves, and the list is refreshed and announced
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Edit details"
+
+Here are the accessible roles:
+
+  complementary:
+
+  Name "Task details":
+  [36m<aside[39m
+    [33maria-label[39m=[32m"Task details"[39m
+    [33mclass[39m=[32m"sheet"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"sheet__head"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sheet__stage"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sheet__hint"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sheet__hint"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"comment__text"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"comment__text"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Write docs":
+  [36m<h2[39m
+    [33mclass[39m=[32m"sheet__title"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  Name "Comments (2)":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sheet__h"[39m
+    [33mid[39m=[32m":rm:-comments"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Close task":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Close task"[39m
+    [33mclass[39m=[32m"btn btn--quiet btn--icon"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Post comment":
+  [36m<button[39m
+    [33maria-disabled[39m=[32m"false"[39m
+    [33mclass[39m=[32m"btn"[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  Name "Delete task":
+  [36m<button[39m
+    [33mclass[39m=[32m"btn btn--danger"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Stage":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Stage"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Details"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  Name "Comments (2)":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m":rm:-comments"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  Name "Manage task":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Manage task"[39m
+    [33mclass[39m=[32m"sheet__section"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  term:
+
+  Name "":
+  [36m<dt />[39m
+
+  Name "":
+  [36m<dt />[39m
+
+  Name "":
+  [36m<dt />[39m
+
+  Name "":
+  [36m<dt />[39m
+
+  --------------------------------------------------
+  definition:
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Repeat":
+  [36m<select[39m
+    [33mclass[39m=[32m"select select--inline"[39m
+    [33mid[39m=[32m":rm:-repeat"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  option:
+
+  Name "Does not repeat":
+  [36m<option[39m
+    [33mvalue[39m=[32m"none"[39m
+  [36m/>[39m
+
+  Name "Every day":
+  [36m<option[39m
+    [33mvalue[39m=[32m"daily"[39m
+  [36m/>[39m
+
+  Name "Every week":
+  [36m<option[39m
+    [33mvalue[39m=[32m"weekly"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "Comments":
+  [36m<ol[39m
+    [33maria-label[39m=[32m"Comments"[39m
+    [33mclass[39m=[32m"comments"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  --------------------------------------------------
+  time:
+
+  Name "":
+  [36m<time[39m
+    [33mclass[39m=[32m"comment__time"[39m
+    [33mdatetime[39m=[32m"2026-11-05T10:00:00.000Z"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<time[39m
+    [33mclass[39m=[32m"comment__time"[39m
+    [33mdatetime[39m=[32m"2026-11-05T11:00:00.000Z"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Add a comment":
+  [36m<textarea[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33mclass[39m=[32m"textarea"[39m
+    [33mid[39m=[32m":rm:-comment"[39m
+    [33mrows[39m=[32m"2"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<aside[39m
+      [33maria-label[39m=[32m"Task details"[39m
+      [33mclass[39m=[32m"sheet"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sheet__head"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"sheet__stage"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"stage-glyph stage-glyph--todo"[39m
+              [33mfocusable[39m=[32m"false"[39m
+              [33mheight[39m=[32m"16"[39m
+              [33mviewBox[39m=[32m"0 0 20 20"[39m
+              [33mwidth[39m=[32m"16"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"10"[39m
+                [33mcy[39m=[32m"10"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mr[39m=[32m"7.25"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-width[39m=[32m"1.5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mTo Do[0m
+            [36m</span>[39m
+          [36m</p>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"sheet__title"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+          [36m>[39m
+            [0mWrite docs[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Close task"[39m
+          [33mclass[39m=[32m"btn btn--quiet btn--icon"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 5l10 10M15 5L5 15"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Stage"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mOnly Alice Member can move this task.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Details"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<dl[39m
+          [33mclass[39m=[32m"facts"[39m
+        [36m>[39m
+          [36m<dt>[39m
+            [0mAssignee[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"person"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"monogram"[39m
+              [36m>[39m
+                [0mAM[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mDue[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mSat 12 Dec[0m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mPriority[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"priority"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 14 14"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"1.5"[39m
+                  [33my[39m=[32m"8"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"8.5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"6"[39m
+                  [33my[39m=[32m"4.5"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"12"[39m
+                  [33mopacity[39m=[32m"0.4"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"10.5"[39m
+                  [33my[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mMedium[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mRepeat[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"sr-only"[39m
+              [33mfor[39m=[32m":rm:-repeat"[39m
+            [36m>[39m
+              [0mRepeat[0m
+            [36m</label>[39m
+            [36m<select[39m
+              [33mclass[39m=[32m"select select--inline"[39m
+              [33mid[39m=[32m":rm:-repeat"[39m
+            [36m>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"none"[39m
+              [36m>[39m
+                [0mDoes not repeat[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"daily"[39m
+              [36m>[39m
+                [0mEvery day[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"weekly"[39m
+              [36m>[39m
+                [0mEvery week[0m
+              [36m</option>[39m
+            [36m</select>[39m
+          [36m</dd>[39m
+        [36m</dl>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mNo description.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m":rm:-comments"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<h3[39m
+          [33mclass[39m=[32m"sheet__h"[39m
+          [33mid[39m=[32m":rm:-comments"[39m
+        [36m>[39m
+          [0mComments[0m
+          [0m (2)[0m
+        [36m</h3>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Comments"[39m
+          [33mclass[39m=[32m"comments"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T10:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 12:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mStarted[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mMona Manager[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T11:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 13:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mThanks[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ol>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"composer"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"field__label"[39m
+              [33mfor[39m=[32m":rm:-comment"[39m
+            [36m>[39m
+              [0mAdd a comment[0m
+            [36m</label>[39m
+            [36m<textarea[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33mclass[39m=[32m"textarea"[39m
+              [33mid[39m=[32m":rm:-comment"[39m
+              [33mrows[39m=[32m"2"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div>[39m
+            [36m<button[39m
+              [33maria-disabled[39m=[32m"false"[39m
+              [33mclass[39m=[32m"btn"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mPost comment[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Manage task"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"btn btn--danger"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M4.5 6h11M8 6V4h4v2M6 6l.7 10h6.6L14 6"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Delete task[0m
+        [36m</button>[39m
+      [36m</section>[39m
+    [36m</aside>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/TaskSheet.test.jsx:182:34
+    180|     const { onChanged, onAnnounce } = setup(manager);
+    181|     await screen.findByText('Started');
+    182|     await userEvent.click(screen.getByRole('button', { name: 'Edit det…
+       |                                  ^
+    183|     await userEvent.clear(screen.getByLabelText('Title'));
+    184|     await userEvent.type(screen.getByLabelText('Title'), 'Renamed');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/TaskSheet.test.jsx > US7 / FR7 - editing from the task panel > AC6: a finished task cannot be edited, and the panel says so
+TestingLibraryElementError: Unable to find an element with the text: Finished tasks cannot be edited.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<aside[39m
+      [33maria-label[39m=[32m"Task details"[39m
+      [33mclass[39m=[32m"sheet"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sheet__head"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"sheet__stage"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"stage-glyph stage-glyph--done"[39m
+              [33mfocusable[39m=[32m"false"[39m
+              [33mheight[39m=[32m"16"[39m
+              [33mviewBox[39m=[32m"0 0 20 20"[39m
+              [33mwidth[39m=[32m"16"[39m
+            [36m>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"10"[39m
+                [33mcy[39m=[32m"10"[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mr[39m=[32m"7.25"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.6 10.2l2.4 2.4 4.5-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"#fbf9f3"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.8"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span>[39m
+              [0mDone[0m
+            [36m</span>[39m
+          [36m</p>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"sheet__title"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+          [36m>[39m
+            [0mWrite docs[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Close task"[39m
+          [33mclass[39m=[32m"btn btn--quiet btn--icon"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 5l10 10M15 5L5 15"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Stage"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mThis task is finished.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Details"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<dl[39m
+          [33mclass[39m=[32m"facts"[39m
+        [36m>[39m
+          [36m<dt>[39m
+            [0mAssignee[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"person"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"monogram"[39m
+              [36m>[39m
+                [0mAM[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mDue[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mSat 12 Dec[0m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mPriority[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"priority"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mviewBox[39m=[32m"0 0 14 14"[39m
+                [33mwidth[39m=[32m"14"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"1.5"[39m
+                  [33my[39m=[32m"8"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"8.5"[39m
+                  [33mopacity[39m=[32m"1"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"6"[39m
+                  [33my[39m=[32m"4.5"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"12"[39m
+                  [33mopacity[39m=[32m"0.4"[39m
+                  [33mrx[39m=[32m"0.5"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-width[39m=[32m"1"[39m
+                  [33mwidth[39m=[32m"3"[39m
+                  [33mx[39m=[32m"10.5"[39m
+                  [33my[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mMedium[0m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</dd>[39m
+          [36m<dt>[39m
+            [0mRepeat[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"sr-only"[39m
+              [33mfor[39m=[32m":ro:-repeat"[39m
+            [36m>[39m
+              [0mRepeat[0m
+            [36m</label>[39m
+            [36m<select[39m
+              [33mclass[39m=[32m"select select--inline"[39m
+              [33mid[39m=[32m":ro:-repeat"[39m
+            [36m>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"none"[39m
+              [36m>[39m
+                [0mDoes not repeat[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"daily"[39m
+              [36m>[39m
+                [0mEvery day[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"weekly"[39m
+              [36m>[39m
+                [0mEvery week[0m
+              [36m</option>[39m
+            [36m</select>[39m
+          [36m</dd>[39m
+        [36m</dl>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"sheet__hint"[39m
+        [36m>[39m
+          [0mNo description.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m":ro:-comments"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<h3[39m
+          [33mclass[39m=[32m"sheet__h"[39m
+          [33mid[39m=[32m":ro:-comments"[39m
+        [36m>[39m
+          [0mComments[0m
+          [0m (2)[0m
+        [36m</h3>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Comments"[39m
+          [33mclass[39m=[32m"comments"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mAlice Member[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T10:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 12:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mStarted[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"comment__head"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"comment__who"[39m
+              [36m>[39m
+                [0mMona Manager[0m
+              [36m</span>[39m
+              [36m<time[39m
+                [33mclass[39m=[32m"comment__time"[39m
+                [33mdatetime[39m=[32m"2026-11-05T11:00:00.000Z"[39m
+              [36m>[39m
+                [0m5 Nov, 13:00[0m
+              [36m</time>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"comment__text"[39m
+            [36m>[39m
+              [0mThanks[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ol>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"composer"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"field__label"[39m
+              [33mfor[39m=[32m":ro:-comment"[39m
+            [36m>[39m
+              [0mAdd a comment[0m
+            [36m</label>[39m
+            [36m<textarea[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33mclass[39m=[32m"textarea"[39m
+              [33mid[39m=[32m":ro:-comment"[39m
+              [33mrows[39m=[32m"2"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div>[39m
+            [36m<button[39m
+              [33maria-disabled[39m=[32m"false"[39m
+              [33mclass[39m=[32m"btn"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mPost comment[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Manage task"[39m
+        [33mclass[39m=[32m"sheet__section"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"btn btn--danger"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"1.5"[39m
+            [33mviewBox[39m=[32m"0 0 20 20"[39m
+            [33mwidth[39m=[32m"16"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M4.5 6h11M8 6V4h4v2M6 6l.7 10h6.6L14 6"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Delete task[0m
+        [36m</button>[39m
+      [36m</section>[39m
+    [36m</aside>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../src/task-management-milestone3/frontend/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/TaskSheet.test.jsx:202:19
+    200|     await screen.findByText('Started');
+    201|     expect(screen.queryByRole('button', { name: 'Edit details' })).not…
+    202|     expect(screen.getByText('Finished tasks cannot be edited.')).toBeI…
+       |                   ^
+    203|   });
+    204| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  3 failed | 12 passed (15)
+      Tests  3 failed | 131 passed (134)
+   Start at  23:24:16
+   Duration  16.90s (transform 460ms, setup 1.67s, collect 1.21s, tests 4.85s, environment 6.17s, prepare 832ms)
+
