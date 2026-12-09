@@ -1,0 +1,81 @@
+FAIL tests/serveFrontend.test.js
+  serving the built front end (single-service deployment)
+    ✕ GET / returns the React app (36 ms)
+    ✕ static files are served as they are (7 ms)
+    ✕ an unknown page (e.g. a reload on a deep link) falls back to the React app (5 ms)
+    ✕ the API still answers JSON: health 200, unknown API route 404 with { error } (9 ms)
+    ✓ without a staticDir (development and tests) nothing extra is served (4 ms)
+
+  ● serving the built front end (single-service deployment) › GET / returns the React app
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      20 |   test('GET / returns the React app', async () => {
+      21 |     const res = await request(appWithFrontend()).get('/');
+    > 22 |     expect(res.status).toBe(200);
+         |                        ^
+      23 |     expect(res.text).toContain('<title>Docket</title>');
+      24 |   });
+      25 |
+
+      at Object.toBe (tests/serveFrontend.test.js:22:24)
+
+  ● serving the built front end (single-service deployment) › static files are served as they are
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      26 |   test('static files are served as they are', async () => {
+      27 |     const res = await request(appWithFrontend()).get('/app.js');
+    > 28 |     expect(res.status).toBe(200);
+         |                        ^
+      29 |     expect(res.text).toBe('console.log(1)');
+      30 |   });
+      31 |
+
+      at Object.toBe (tests/serveFrontend.test.js:28:24)
+
+  ● serving the built front end (single-service deployment) › an unknown page (e.g. a reload on a deep link) falls back to the React app
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      32 |   test('an unknown page (e.g. a reload on a deep link) falls back to the React app', async () => {
+      33 |     const res = await request(appWithFrontend()).get('/some/page');
+    > 34 |     expect(res.status).toBe(200);
+         |                        ^
+      35 |     expect(res.text).toContain('<title>Docket</title>');
+      36 |   });
+      37 |
+
+      at Object.toBe (tests/serveFrontend.test.js:34:24)
+
+  ● serving the built front end (single-service deployment) › the API still answers JSON: health 200, unknown API route 404 with { error }
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 401
+
+      40 |     expect((await request(app).get('/api/health')).body).toEqual({ status: 'ok' });
+      41 |     const res = await request(app).get('/api/nope');
+    > 42 |     expect(res.status).toBe(404);
+         |                        ^
+      43 |     expect(res.body.error).toEqual(expect.any(String));
+      44 |   });
+      45 |
+
+      at Object.toBe (tests/serveFrontend.test.js:42:24)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 1 passed, 5 total
+Snapshots:   0 total
+Time:        0.757 s
+Ran all test suites matching /tests\/serveFrontend.test.js/i.
