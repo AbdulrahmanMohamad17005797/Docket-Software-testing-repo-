@@ -1,66 +1,53 @@
-FAIL tests/serveFrontend.test.js
-  ● serving the built front end (single-service deployment) › the API still answers JSON: health 200, unknown API route 404 with { error }
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 404
-    Received: 401
-
-      40 |     expect((await request(app).get('/api/health')).body).toEqual({ status: 'ok' });
-      41 |     const res = await request(app).get('/api/nope');
-    > 42 |     expect(res.status).toBe(404);
-         |                        ^
-      43 |     expect(res.body.error).toEqual(expect.any(String));
-      44 |   });
-      45 |
-
-      at Object.toBe (tests/serveFrontend.test.js:42:24)
-
-PASS tests/editTask.test.js
+PASS tests/serveFrontend.test.js
 PASS tests/database.test.js
+PASS tests/editTask.test.js
 PASS tests/deleteTask.test.js
-PASS tests/api.test.js
 PASS tests/createTask.test.js
-PASS tests/report.test.js
-PASS tests/notifications.test.js
+PASS tests/api.test.js
 PASS tests/errors.test.js
-PASS tests/recurrence.test.js
+PASS tests/report.test.js
 PASS tests/comments.test.js
+PASS tests/notifications.test.js
+PASS tests/recurrence.test.js
 PASS tests/security.test.js
 PASS tests/changeStatus.test.js
 PASS tests/taskQueries.test.js
 PASS tests/domain/taskEdit.test.js
-PASS tests/domain/recurrence.test.js
-PASS tests/eventBus.test.js
-PASS tests/domain/notificationFactory.test.js
 PASS tests/domain/taskValidation.test.js
-PASS tests/domain/projectAccess.test.js
+PASS tests/domain/recurrence.test.js
+PASS tests/domain/notificationFactory.test.js
+PASS tests/eventBus.test.js
 PASS tests/domain/basics.test.js
+PASS tests/domain/projectAccess.test.js
 PASS tests/domain/statusRules.test.js
 PASS tests/domain/report.test.js
+-------------------------|---------|----------|---------|---------|-------------------
+File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------------|---------|----------|---------|---------|-------------------
+All files                |     100 |     92.7 |     100 |     100 |                   
+ domain                  |     100 |    94.64 |     100 |     100 |                   
+  constants.js           |     100 |      100 |     100 |     100 |                   
+  dates.js               |     100 |      100 |     100 |     100 |                   
+  errors.js              |     100 |      100 |     100 |     100 |                   
+  functional.js          |     100 |      100 |     100 |     100 |                   
+  notificationFactory.js |     100 |      100 |     100 |     100 |                   
+  projectAccess.js       |     100 |      100 |     100 |     100 |                   
+  recurrence.js          |     100 |      100 |     100 |     100 |                   
+  report.js              |     100 |      100 |     100 |     100 |                   
+  statusRules.js         |     100 |      100 |     100 |     100 |                   
+  taskValidation.js      |     100 |    89.28 |     100 |     100 | 72-76             
+ services                |     100 |       90 |     100 |     100 |                   
+  AuthService.js         |     100 |       75 |     100 |     100 | 19-20             
+  CommentService.js      |     100 |    83.33 |     100 |     100 | 21                
+  NotificationService.js |     100 |      100 |     100 |     100 |                   
+  RecurrenceService.js   |     100 |      100 |     100 |     100 |                   
+  ReportService.js       |     100 |      100 |     100 |     100 |                   
+  TaskEventBus.js        |     100 |    83.33 |     100 |     100 | 37                
+  TaskService.js         |     100 |      100 |     100 |     100 |                   
+-------------------------|---------|----------|---------|---------|-------------------
 
-Summary of all failing tests
-FAIL tests/serveFrontend.test.js
-  ● serving the built front end (single-service deployment) › the API still answers JSON: health 200, unknown API route 404 with { error }
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 404
-    Received: 401
-
-      40 |     expect((await request(app).get('/api/health')).body).toEqual({ status: 'ok' });
-      41 |     const res = await request(app).get('/api/nope');
-    > 42 |     expect(res.status).toBe(404);
-         |                        ^
-      43 |     expect(res.body.error).toEqual(expect.any(String));
-      44 |   });
-      45 |
-
-      at Object.toBe (tests/serveFrontend.test.js:42:24)
-
-
-Test Suites: 1 failed, 22 passed, 23 total
-Tests:       1 failed, 151 passed, 152 total
+Test Suites: 23 passed, 23 total
+Tests:       152 passed, 152 total
 Snapshots:   0 total
-Time:        2.329 s, estimated 3 s
+Time:        2.414 s, estimated 3 s
 Ran all test suites.

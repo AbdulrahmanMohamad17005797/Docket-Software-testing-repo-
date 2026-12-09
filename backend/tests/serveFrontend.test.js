@@ -35,12 +35,14 @@ describe('serving the built front end (single-service deployment)', () => {
     expect(res.text).toContain('<title>Docket</title>');
   });
 
-  test('the API still answers JSON: health 200, unknown API route 404 with { error }', async () => {
+  test('the API never falls back to the web page: health is JSON, an unknown API route is a JSON error', async () => {
     const app = appWithFrontend();
     expect((await request(app).get('/api/health')).body).toEqual({ status: 'ok' });
-    const res = await request(app).get('/api/nope');
-    expect(res.status).toBe(404);
+    const res = await request(app).get('/api/nope'); // behind the login check, so 401 without a token
+    expect(res.status).toBe(401);
+    expect(res.type).toBe('application/json');
     expect(res.body.error).toEqual(expect.any(String));
+    expect(res.text).not.toContain('<title>Docket</title>');
   });
 
   test('without a staticDir (development and tests) nothing extra is served', async () => {
