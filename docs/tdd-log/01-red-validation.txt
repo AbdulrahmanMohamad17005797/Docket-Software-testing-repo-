@@ -1,0 +1,259 @@
+FAIL tests/domain/taskEdit.test.js
+  US7 / FR7 - validating the changes to a task
+    ✕ only the fields that were sent come back, cleaned (1 ms)
+    ✕ every editable field can be changed at once
+    ✕ fields that cannot be edited here (status, recurrence, projectId) are ignored
+    ✕ a due date of today is accepted (boundary) (1 ms)
+    ✕ the input object is not changed (pure function)
+    ✕ nothing to change is rejected with 400 (10 ms)
+    ✕ only non-editable fields is rejected with 400 (4 ms)
+    ✕ empty title is rejected with 400 (2 ms)
+    ✕ title of only spaces is rejected with 400 (1 ms)
+    ✕ unreadable due date is rejected with 400 (2 ms)
+    ✕ past due date (yesterday) is rejected with 400 (1 ms)
+    ✕ bad priority is rejected with 400 (1 ms)
+    ✕ empty assignee is rejected with 400 (1 ms)
+
+  ● US7 / FR7 - validating the changes to a task › only the fields that were sent come back, cleaned
+
+    TypeError: validateTaskChanges is not a function
+
+       6 | describe('US7 / FR7 - validating the changes to a task', () => {
+       7 |   test('only the fields that were sent come back, cleaned', () => {
+    >  8 |     expect(validateTaskChanges({ title: '  New title  ' }, now)).toEqual({ title: 'New title' });
+         |            ^
+       9 |   });
+      10 |
+      11 |   test('every editable field can be changed at once', () => {
+
+      at Object.validateTaskChanges (tests/domain/taskEdit.test.js:8:12)
+
+  ● US7 / FR7 - validating the changes to a task › every editable field can be changed at once
+
+    TypeError: validateTaskChanges is not a function
+
+      10 |
+      11 |   test('every editable field can be changed at once', () => {
+    > 12 |     const changes = validateTaskChanges({
+         |                     ^
+      13 |       title: 'T', description: ' D ', priority: 'high', dueDate: '2026-12-20', assigneeId: '7',
+      14 |     }, now);
+      15 |     expect(changes).toEqual({
+
+      at Object.validateTaskChanges (tests/domain/taskEdit.test.js:12:21)
+
+  ● US7 / FR7 - validating the changes to a task › fields that cannot be edited here (status, recurrence, projectId) are ignored
+
+    TypeError: validateTaskChanges is not a function
+
+      19 |
+      20 |   test('fields that cannot be edited here (status, recurrence, projectId) are ignored', () => {
+    > 21 |     expect(validateTaskChanges({ title: 'T', status: 'Done', recurrence: 'daily', projectId: 'x' }, now))
+         |            ^
+      22 |       .toEqual({ title: 'T' });
+      23 |   });
+      24 |
+
+      at Object.validateTaskChanges (tests/domain/taskEdit.test.js:21:12)
+
+  ● US7 / FR7 - validating the changes to a task › a due date of today is accepted (boundary)
+
+    TypeError: validateTaskChanges is not a function
+
+      24 |
+      25 |   test('a due date of today is accepted (boundary)', () => {
+    > 26 |     expect(validateTaskChanges({ dueDate: '2026-12-09' }, now).dueDate).toEqual(new Date('2026-12-09'));
+         |            ^
+      27 |   });
+      28 |
+      29 |   test('the input object is not changed (pure function)', () => {
+
+      at Object.validateTaskChanges (tests/domain/taskEdit.test.js:26:12)
+
+  ● US7 / FR7 - validating the changes to a task › the input object is not changed (pure function)
+
+    TypeError: validateTaskChanges is not a function
+
+      29 |   test('the input object is not changed (pure function)', () => {
+      30 |     const raw = Object.freeze({ title: '  x  ' });
+    > 31 |     validateTaskChanges(raw, now);
+         |     ^
+      32 |     expect(raw.title).toBe('  x  ');
+      33 |   });
+      34 |
+
+      at Object.validateTaskChanges (tests/domain/taskEdit.test.js:31:5)
+
+  ● US7 / FR7 - validating the changes to a task › nothing to change is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Nothing to change"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+  ● US7 / FR7 - validating the changes to a task › only non-editable fields is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Nothing to change"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+  ● US7 / FR7 - validating the changes to a task › empty title is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Title is required"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+  ● US7 / FR7 - validating the changes to a task › title of only spaces is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Title is required"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+  ● US7 / FR7 - validating the changes to a task › unreadable due date is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "A valid due date is required"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+  ● US7 / FR7 - validating the changes to a task › past due date (yesterday) is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Due date cannot be in the past"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+  ● US7 / FR7 - validating the changes to a task › bad priority is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Priority must be low, medium or high"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+  ● US7 / FR7 - validating the changes to a task › empty assignee is rejected with 400
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Assignee is required"
+    Received message:   "validateTaskChanges is not a function"
+
+          43 |     ['empty assignee', { assigneeId: '' }, 'Assignee is required'],
+          44 |   ])('%s is rejected with 400', (_name, input, message) => {
+        > 45 |     expect(() => validateTaskChanges(input, now)).toThrow(message);
+             |                  ^
+          46 |     expect(() => validateTaskChanges(input, now)).toThrow(expect.objectContaining({ status: 400 }));
+          47 |   });
+          48 | });
+
+      at validateTaskChanges (tests/domain/taskEdit.test.js:45:18)
+      at Object.<anonymous> (../../../src/task-management-milestone3/backend/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../src/task-management-milestone3/backend/node_modules/expect/build/index.js:320:21)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+      at toThrow (tests/domain/taskEdit.test.js:45:51)
+
+Test Suites: 1 failed, 1 total
+Tests:       13 failed, 13 total
+Snapshots:   0 total
+Time:        0.762 s
+Ran all test suites matching /tests\/domain\/taskEdit.test.js/i.
