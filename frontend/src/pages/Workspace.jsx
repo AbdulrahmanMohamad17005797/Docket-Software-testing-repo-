@@ -205,7 +205,7 @@ export default function Workspace() {
 
           {selectedTask && (
             <TaskSheet
-              key={selectedTask.id} task={selectedTask} user={user} isManager={isManager} busy={busyId === selectedTask.id}
+              key={selectedTask.id} task={selectedTask} project={project} user={user} isManager={isManager} busy={busyId === selectedTask.id}
               onClose={closeTask} onAdvance={advance} onChanged={() => tasksState.reload({ silent: true })} onDeleted={deleted}
               onAnnounce={setAnnouncement}
             />

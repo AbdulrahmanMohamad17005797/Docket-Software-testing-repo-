@@ -8,13 +8,14 @@ import InlineMessage from './ui/InlineMessage';
 import Person from './ui/Person';
 import PriorityMark from './ui/PriorityMark';
 import StageGlyph from './ui/StageGlyph';
+import TaskEditForm from './TaskEditForm';
 
 /**
  * Everything about one task, beside the list so the user keeps their place.
- * Only what the API supports is editable: the stage (by the assignee), the repeat setting and deletion (by managers),
- * and comments (by everyone in the project).
+ * Only what the API supports is editable: the stage (by the assignee); the details, assignee, repeat setting and
+ * deletion (by managers); and comments (by everyone in the project).
  */
-export default function TaskSheet({ task, user, isManager, busy, onClose, onAdvance, onChanged, onDeleted, onAnnounce }) {
+export default function TaskSheet({ task, project, user, isManager, busy, onClose, onAdvance, onChanged, onDeleted, onAnnounce }) {
   const uid = useId();
   const headingRef = useRef(null);
   const stage = STAGE[task.status];
@@ -32,6 +33,8 @@ export default function TaskSheet({ task, user, isManager, busy, onClose, onAdva
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [editing, setEditing] = useState(false);
+  const canEdit = isManager && task.status !== 'Done' && Boolean(project);
 
   // Move focus to the task title when a task opens, so keyboard and screen reader users land on it.
   useEffect(() => { headingRef.current?.focus(); }, [task.id]);
@@ -79,6 +82,13 @@ export default function TaskSheet({ task, user, isManager, busy, onClose, onAdva
     }
   }
 
+  function saved(updated) {
+    setEditing(false);
+    onAnnounce(`Saved changes to “${updated.title}”`);
+    onChanged();
+    headingRef.current?.focus();
+  }
+
   async function confirmDelete() {
     setDeleting(true);
     setDeleteError('');
@@ -119,23 +129,35 @@ export default function TaskSheet({ task, user, isManager, busy, onClose, onAdva
       </section>
 
       <section className="sheet__section" aria-label="Details">
-        <dl className="facts">
-          <dt>Assignee</dt><dd><Person name={task.assigneeName} /></dd>
-          <dt>Due</dt><dd>{due.detail ? `${due.text} · ${due.detail}` : due.text}</dd>
-          <dt>Priority</dt><dd><PriorityMark priority={task.priority} /></dd>
-          <dt>Repeat</dt>
-          <dd>
-            {isManager ? (
-              <>
-                <label className="sr-only" htmlFor={`${uid}-repeat`}>Repeat</label>
-                <select id={`${uid}-repeat`} className="select select--inline" value={repeat} onChange={changeRepeat}>
-                  {RECURRENCES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-              </>
-            ) : RECURRENCE[task.recurrence]?.label}
-          </dd>
-        </dl>
-        {task.description ? <p className="sheet__desc">{task.description}</p> : <p className="sheet__hint">No description.</p>}
+        {editing ? (
+          <TaskEditForm task={task} project={project} onSaved={saved} onCancel={() => setEditing(false)} />
+        ) : (
+          <>
+          <dl className="facts">
+            <dt>Assignee</dt><dd><Person name={task.assigneeName} /></dd>
+            <dt>Due</dt><dd>{due.detail ? `${due.text} · ${due.detail}` : due.text}</dd>
+            <dt>Priority</dt><dd><PriorityMark priority={task.priority} /></dd>
+            <dt>Repeat</dt>
+            <dd>
+              {isManager ? (
+                <>
+                  <label className="sr-only" htmlFor={`${uid}-repeat`}>Repeat</label>
+                  <select id={`${uid}-repeat`} className="select select--inline" value={repeat} onChange={changeRepeat}>
+                    {RECURRENCES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                </>
+              ) : RECURRENCE[task.recurrence]?.label}
+            </dd>
+          </dl>
+          {task.description ? <p className="sheet__desc">{task.description}</p> : <p className="sheet__hint">No description.</p>}
+            {canEdit && (
+              <div className="sheet__edit">
+                <button type="button" className="btn btn--sm" onClick={() => setEditing(true)}>Edit details</button>
+              </div>
+            )}
+            {isManager && task.status === 'Done' && <p className="sheet__hint">Finished tasks cannot be edited.</p>}
+          </>
+        )}
       </section>
 
       <section className="sheet__section" aria-labelledby={`${uid}-comments`}>

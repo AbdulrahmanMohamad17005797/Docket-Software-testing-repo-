@@ -122,3 +122,10 @@
 
 /* The "/" shortcut hint means nothing on a touch screen */
 @media (pointer: coarse) { .search__key { display: none; } }
+
+/* US7: edit form inside the task sheet */
+.editform { display: grid; gap: var(--s-3); }
+.editform__row { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; gap: var(--s-3); }
+.editform__actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.sheet__edit { margin-top: var(--s-3); }
+@media (max-width: 480px) { .editform__row { grid-template-columns: 1fr; } }

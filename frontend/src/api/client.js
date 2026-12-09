@@ -67,6 +67,7 @@ export const api = {
   listProjects: () => request('GET', '/projects'),
   listTasks: (projectId) => request('GET', `/projects/${projectId}/tasks`),
   createTask: (task) => request('POST', '/tasks', task),
+  updateTask: (taskId, changes) => request('PATCH', `/tasks/${taskId}`, changes),
   changeStatus: (taskId, status) => request('PATCH', `/tasks/${taskId}/status`, { status }),
   setRecurrence: (taskId, recurrence) => request('PATCH', `/tasks/${taskId}/recurrence`, { recurrence }),
   deleteTask: (taskId) => request('DELETE', `/tasks/${taskId}`),
