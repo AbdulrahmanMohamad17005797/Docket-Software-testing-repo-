@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+frontend/test-results
+frontend/playwright-report
+.git
+docs

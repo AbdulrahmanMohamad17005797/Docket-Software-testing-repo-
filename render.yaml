@@ -1,0 +1,21 @@
+# Render Blueprint: Render reads this file and creates the web service (Dashboard → New → Blueprint).
+# One free web service runs the API and serves the built React app on the same address.
+services:
+  - type: web
+    name: docket
+    runtime: node
+    plan: free
+    buildCommand: cd frontend && npm ci && npm run build && cd ../backend && npm ci --omit=dev
+    startCommand: cd backend && node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: MONGO_URI
+        sync: false            # Render asks for it: paste the MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true    # Render creates a long random secret
+      - key: RECURRENCE_CRON
+        value: "5 0 * * *"     # FR5 job daily at 00:05; use "* * * * *" for a live demo
+      - key: VITE_DEMO_ACCOUNTS
+        value: "true"          # shows the demo-account buttons on the login screen

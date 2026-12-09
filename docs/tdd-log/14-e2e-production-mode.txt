@@ -1,0 +1,39 @@
+
+Running 35 tests using 1 worker
+
+[1/35] [chromium] › e2e/a11y.spec.js:16:3 › accessibility scan (axe, WCAG 2.1 A and AA) › login screen
+[2/35] [chromium] › e2e/a11y.spec.js:22:3 › accessibility scan (axe, WCAG 2.1 A and AA) › manager: docket, board, inbox, report, task sheet and delete dialog
+[3/35] [chromium] › e2e/a11y.spec.js:52:3 › accessibility scan (axe, WCAG 2.1 A and AA) › member on a phone-sized screen
+[4/35] [chromium] › e2e/error-handling.spec.js:5:3 › error handling in the UI › a wrong password shows the server message and keeps the user on the login screen
+[5/35] [chromium] › e2e/error-handling.spec.js:14:3 › error handling in the UI › an expired or invalid session sends the user back to login with an explanation
+[6/35] [chromium] › e2e/error-handling.spec.js:25:3 › error handling in the UI › an unreachable server shows a clear message, and Try again recovers
+[7/35] [chromium] › e2e/keyboard.spec.js:5:3 › keyboard use › the first Tab stop is a skip link that jumps past the navigation
+[8/35] [chromium] › e2e/keyboard.spec.js:14:3 › keyboard use › "/" focuses search and "n" focuses the new task title (managers)
+[9/35] [chromium] › e2e/keyboard.spec.js:24:3 › keyboard use › Escape closes the task sheet and focus returns to the task that opened it
+[10/35] [chromium] › e2e/keyboard.spec.js:40:3 › keyboard use › a task can be started with the keyboard alone, and focus stays on the task afterwards
+[11/35] [chromium] › e2e/nfr1-security.spec.js:5:3 › NFR1 - only managers can create, assign or delete tasks › a member sees none of the manager controls
+[12/35] [chromium] › e2e/nfr1-security.spec.js:17:3 › NFR1 - only managers can create, assign or delete tasks › the API itself answers 403 / 401 (not just a hidden button)
+[13/35] [chromium] › e2e/nfr6-responsive.spec.js:11:3 › NFR6 - a 360 px wide screen › login, docket, board, inbox and the new-task form fit without sideways scrolling
+[14/35] [chromium] › e2e/nfr6-responsive.spec.js:34:3 › NFR6 - a 360 px wide screen › navigation sits at the bottom of the screen, within thumb reach
+[15/35] [chromium] › e2e/nfr6-responsive.spec.js:40:3 › NFR6 - a 360 px wide screen › a member can still start a task on a phone-sized screen
+[16/35] [chromium] › e2e/nfr6-responsive.spec.js:45:3 › NFR6 - a 360 px wide screen › the task sheet takes the whole screen and can be closed
+[17/35] [chromium] › e2e/task-admin.spec.js:5:3 › NFR1 + delete - the manager deletes a task › cancelling keeps the task; confirming removes it from the screen and the server
+[18/35] [chromium] › e2e/us1-create-task.spec.js:9:3 › US1 / FR1 - the manager creates and assigns a task › a valid task appears on the docket with its assignee and priority
+[19/35] [chromium] › e2e/us1-create-task.spec.js:23:3 › US1 / FR1 - the manager creates and assigns a task › an empty title is rejected next to the title field, which is marked and focused
+[20/35] [chromium] › e2e/us1-create-task.spec.js:31:3 › US1 / FR1 - the manager creates and assigns a task › a past due date is rejected
+[21/35] [chromium] › e2e/us1-create-task.spec.js:40:3 › US1 / FR1 - the manager creates and assigns a task › an assignee is required
+[22/35] [chromium] › e2e/us1-create-task.spec.js:47:3 › US1 / FR1 - the manager creates and assigns a task › a task can be added with a description and a repeat setting
+[23/35] [chromium] › e2e/us2-status.spec.js:11:3 › US2 / FR2 + NFR2 - the assignee moves a task forward › ONE click per step: To Do -> In progress -> Done
+[24/35] [chromium] › e2e/us2-status.spec.js:24:3 › US2 / FR2 + NFR2 - the assignee moves a task forward › another member sees the task under "Everyone" but cannot move it
+[25/35] [chromium] › e2e/us2-status.spec.js:32:3 › US2 / FR2 + NFR2 - the assignee moves a task forward › the same move can be made from the task sheet
+[26/35] [chromium] › e2e/us3-comments.spec.js:11:3 › US3 / FR3 - members comment on a task › comments from two people appear oldest first with their authors
+[27/35] [chromium] › e2e/us3-comments.spec.js:31:3 › US3 / FR3 - members comment on a task › an empty comment is rejected with the server message
+[28/35] [chromium] › e2e/us4-notifications.spec.js:5:3 › US4 / FR4 - notifications › the assignee is notified, and opening the item marks it read and opens the task
+[29/35] [chromium] › e2e/us4-notifications.spec.js:21:3 › US4 / FR4 - notifications › the manager is notified when the assignee changes the stage
+[30/35] [chromium] › e2e/us5-recurrence.spec.js:5:3 › US5 / FR5 - the manager sets a task to repeat › the repeat setting is saved and survives a reload
+[31/35] [chromium] › e2e/us6-report.spec.js:5:3 › US6 / FR6 - the manager sees a progress report › counts per stage add up to the total and overdue tasks are listed
+[32/35] [chromium] › e2e/us6-report.spec.js:20:3 › US6 / FR6 - the manager sees a progress report › an overdue task can be opened from the report
+[33/35] [chromium] › e2e/us7-edit-task.spec.js:5:3 › US7 / FR7 - the manager edits or reassigns a task › renaming and reassigning to Bob updates the docket, and only Bob is notified
+[34/35] [chromium] › e2e/us7-edit-task.spec.js:27:3 › US7 / FR7 - the manager edits or reassigns a task › an empty title is rejected next to the field, and the task keeps its name
+[35/35] [chromium] › e2e/us7-edit-task.spec.js:43:3 › US7 / FR7 - the manager edits or reassigns a task › NFR1: a member sees no Edit control, and the API refuses the edit (403)
+  35 passed (39.4s)

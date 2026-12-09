@@ -1,0 +1,63 @@
+# Deploying Docket (bonus)
+
+The whole system runs as **one web service**: the Express backend answers `/api/...` and also serves the built React app,
+so there is one address and no CORS set-up. The database is a free MongoDB Atlas cluster. Total cost: free.
+
+Tested before submission: the production build served by the backend passed the full end-to-end suite (35/35 on Chromium)
+from a single address (`docs/tdd-log/14-e2e-production-mode.txt`).
+
+## Step 1 — Database: MongoDB Atlas (≈ 5 min)
+1. Sign up at <https://www.mongodb.com/cloud/atlas/register> and create a **free M0** cluster (any region near Europe).
+2. **Database Access** → *Add New Database User* → choose a username and password (avoid `@ : / ?` in the password).
+3. **Network Access** → *Add IP Address* → **Allow access from anywhere** (`0.0.0.0/0`). Render's addresses change, so this is needed.
+4. **Connect** → *Drivers* → copy the connection string. Replace `<password>` and add the database name before the `?`:
+   ```
+   mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/task_management?retryWrites=true&w=majority
+   ```
+
+## Step 2 — Put the code on GitHub (≈ 3 min)
+Render deploys from a Git repository. The project already is one (its history shows the TDD cycles).
+1. Create an **empty** repository on <https://github.com/new> (no README, no .gitignore).
+2. In the project folder:
+   ```bash
+   git remote add origin https://github.com/YOUR-NAME/docket.git
+   git push -u origin main
+   ```
+
+## Step 3 — Web service: Render (≈ 10 min, mostly waiting)
+1. Sign up at <https://render.com> with your GitHub account.
+2. **New** → **Blueprint** → pick the repository. Render reads `render.yaml`.
+3. When it asks for **MONGO_URI**, paste the Atlas string from step 1. (`JWT_SECRET` is generated for you.)
+4. Click **Apply** and wait for the build to finish ("Live"). Your address looks like `https://docket-xxxx.onrender.com`.
+
+## Step 4 — Demo data (once, from your laptop)
+```bash
+cd backend
+npm install
+# macOS / Linux:
+MONGO_URI="mongodb+srv://...the Atlas string..." npm run seed
+# Windows PowerShell:
+$env:MONGO_URI="mongodb+srv://...the Atlas string..."; npm run seed
+```
+Then log in at your Render address as `manager@example.com` / `password123` (or press a demo-account button).
+
+## Step 5 — Check it
+- `https://YOUR-APP.onrender.com/api/health` shows `{"status":"ok"}`.
+- Optional: run the end-to-end tests against the live site (this adds test tasks to the database):
+  ```bash
+  cd frontend
+  E2E_BASE_URL=https://YOUR-APP.onrender.com npx playwright test --project=chromium
+  ```
+
+## Good to know for the demo
+- The free plan **sleeps after 15 minutes** without visits; the first visit then takes about a minute. Open the site
+  a few minutes before the discussion.
+- To show FR5 live, set `RECURRENCE_CRON` to `* * * * *` in Render → *Environment* (the job then runs every minute).
+- Re-seeding: delete the database in Atlas (*Browse Collections* → drop `task_management`), then run step 4 again.
+
+## Alternative: Docker (any host)
+```bash
+docker build -t docket .
+docker run -p 5000:5000 -e MONGO_URI="mongodb+srv://..." -e JWT_SECRET="a-long-random-text" docket
+```
+Open <http://localhost:5000>.
