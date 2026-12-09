@@ -22,6 +22,10 @@ module.exports = function taskRoutes({ taskService }) {
     res.status(204).end();
   }));
 
+  // Milestone 3 (FR7 + NFR1): edit or reassign
+  router.patch('/tasks/:id', requireManager, asyncHandler(async (req, res) =>
+    res.json(await taskService.update(req.user, req.params.id, req.body ?? {}))));
+
   // Hassan, Phase 2 (FR2)
   router.patch('/tasks/:id/status', asyncHandler(async (req, res) =>
     res.json(await taskService.changeStatus(req.user, req.params.id, req.body?.status))));

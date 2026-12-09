@@ -1,0 +1,28 @@
+PASS tests/editTask.test.js
+PASS tests/recurrence.test.js
+PASS tests/database.test.js
+PASS tests/api.test.js
+PASS tests/security.test.js
+PASS tests/deleteTask.test.js
+PASS tests/createTask.test.js
+PASS tests/errors.test.js
+PASS tests/comments.test.js
+PASS tests/report.test.js
+PASS tests/eventBus.test.js
+PASS tests/notifications.test.js
+PASS tests/changeStatus.test.js
+PASS tests/taskQueries.test.js
+PASS tests/domain/taskEdit.test.js
+PASS tests/domain/recurrence.test.js
+PASS tests/domain/taskValidation.test.js
+PASS tests/domain/statusRules.test.js
+PASS tests/domain/notificationFactory.test.js
+PASS tests/domain/projectAccess.test.js
+PASS tests/domain/basics.test.js
+PASS tests/domain/report.test.js
+
+Test Suites: 22 passed, 22 total
+Tests:       147 passed, 147 total
+Snapshots:   0 total
+Time:        1.831 s, estimated 4 s
+Ran all test suites.

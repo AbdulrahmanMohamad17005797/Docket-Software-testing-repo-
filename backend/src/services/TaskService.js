@@ -1,7 +1,7 @@
 const { ROLES, STATUS } = require('../domain/constants');
 const { requireProject, findMember, assertCanAccess, assertManager } = require('../domain/projectAccess');
 const { ValidationError, ForbiddenError, NotFoundError } = require('../domain/errors');
-const { validateNewTask } = require('../domain/taskValidation');
+const { validateNewTask, validateTaskChanges } = require('../domain/taskValidation');
 const { isValidTransition } = require('../domain/statusRules');
 const { assertValidRecurrence } = require('../domain/recurrence');
 const { TASK_EVENTS } = require('./TaskEventBus');
@@ -92,6 +92,38 @@ class TaskService {
   async remove(manager, taskId) {
     const task = await this.#requireManagedTask(manager, taskId);
     await this.taskRepository.delete(task.id);
+  }
+
+  // ───────────── Milestone 3: FR7 edit and reassign ─────────────
+
+  /**
+   * FR7 — the manager edits a task's details or reassigns it.
+   *
+   * requires: manager is the logged-in manager; input has any of { title, description, dueDate, priority, assigneeId }
+   * effects:  saves only the sent fields and returns the updated task; if the assignee changed,
+   *           publishes TASK_EVENTS.ASSIGNED so the new assignee is notified (one notification)
+   * throws:   404 unknown task · 403 not this project's manager ·
+   *           400 Done task, invalid field, nothing to change, assignee not in the project
+   * modifies: the task (+ notifications, through the observer)
+   */
+  async update(manager, taskId, input) {
+    const task = await this.#requireTask(taskId);
+    const project = await requireProject(this.projectRepository, task.projectId);
+    assertManager(project, manager);
+    if (task.status === STATUS.DONE) throw new ValidationError('A finished task cannot be edited');
+
+    const changes = validateTaskChanges(input, this.clock.now());
+    if (changes.assigneeId) {
+      const assignee = findMember(project, changes.assigneeId);
+      if (!assignee) throw new ValidationError('Assignee must be a member of the project');
+      changes.assigneeName = assignee.name;
+    }
+
+    const updated = await this.taskRepository.update(task.id, changes);
+    if (updated.assigneeId !== task.assigneeId) {
+      await this.eventBus.publish(TASK_EVENTS.ASSIGNED, { task: updated });
+    }
+    return updated;
   }
 
   // ───────────── Hassan, Phase 2: FR2 status flow ─────────────
