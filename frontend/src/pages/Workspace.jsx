@@ -1,0 +1,219 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useHotkeys } from '../hooks/useHotkeys';
+import { useNotifications, useProjectTasks, useProjects } from '../hooks/useProjectData';
+import { STAGE } from '../domain/stages';
+import { activeFilterCount, applyFilters, groupTasks, initialFilters, summarize } from '../domain/taskView';
+import BoardView from '../components/BoardView';
+import Docket from '../components/Docket';
+import FilterBar from '../components/FilterBar';
+import InboxView from '../components/InboxView';
+import Masthead from '../components/Masthead';
+import QuickAdd from '../components/QuickAdd';
+import ReportView from '../components/ReportView';
+import TaskSheet from '../components/TaskSheet';
+import EmptyState from '../components/ui/EmptyState';
+import InlineMessage from '../components/ui/InlineMessage';
+import Skeleton from '../components/ui/Skeleton';
+
+/** Move keyboard focus to a task's control after the list re-renders (the row may have moved to another group). */
+function focusTaskControl(taskId) {
+  const row = document.querySelector(`[data-task-id="${taskId}"]`);
+  (row?.querySelector('[data-focus="advance"]') ?? row?.querySelector('[data-focus="open"]'))?.focus();
+}
+
+/**
+ * The signed-in workspace. Project, view, filters and the open task all live here, so opening or closing a task
+ * (or switching view) never throws away what the user was looking at.
+ */
+export default function Workspace() {
+  const { user, logout } = useAuth();
+  const isManager = user.role === 'manager';
+
+  const projectsState = useProjects();
+  const [projectId, setProjectId] = useState(null);
+  const tasksState = useProjectTasks(projectId);
+  const notifications = useNotifications();
+
+  const [view, setView] = useState('docket');
+  const [filters, setFilters] = useState(() => initialFilters(user));
+  const [selectedId, setSelectedId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [doneOpen, setDoneOpen] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [announcement, setAnnouncement] = useState('');
+
+  const searchRef = useRef(null);
+  const titleRef = useRef(null);
+  const openerRef = useRef(null);
+
+  const { projects } = projectsState;
+  const project = projects.find((item) => item.id === projectId) ?? null;
+  const { tasks } = tasksState;
+  const selectedTask = tasks.find((task) => task.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!projectId && projects.length) setProjectId(projects[0].id);
+  }, [projects, projectId]);
+
+  useEffect(() => {
+    document.title = project ? `${project.name} · Docket` : 'Docket';
+  }, [project]);
+
+  const filtered = useMemo(() => applyFilters(tasks, filters, user), [tasks, filters, user]);
+  const groups = useMemo(() => groupTasks(filtered, filters.groupBy), [filtered, filters.groupBy]);
+  const summary = useMemo(() => summarize(tasks), [tasks]);
+  const filterCount = activeFilterCount(filters, user);
+
+  const openTask = useCallback((id) => {
+    openerRef.current = document.activeElement;
+    setSelectedId(id);
+  }, []);
+
+  const closeTask = useCallback(() => {
+    setSelectedId(null);
+    requestAnimationFrame(() => {
+      const opener = openerRef.current;
+      if (opener?.isConnected) opener.focus();
+    });
+  }, []);
+
+  useHotkeys({
+    '/': (event) => { if (searchRef.current) { event.preventDefault(); searchRef.current.focus(); } },
+    n: (event) => { if (isManager && titleRef.current) { event.preventDefault(); titleRef.current.focus(); } },
+    Escape: () => { if (selectedId) closeTask(); },
+  });
+
+  const changeProject = (id) => {
+    setProjectId(id);
+    setSelectedId(null);
+    setActionError('');
+  };
+
+  async function advance(task) {
+    const next = STAGE[task.status].next;
+    if (!next) return;
+    setActionError('');
+    setBusyId(task.id);
+    try {
+      await api.changeStatus(task.id, next);
+      await tasksState.reload({ silent: true });
+      if (next === 'Done') setDoneOpen(true);
+      setAnnouncement(`“${task.title}” moved to ${STAGE[next].label}`);
+      requestAnimationFrame(() => focusTaskControl(task.id));
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function created(task) {
+    setAnnouncement(`Added “${task.title}” for ${task.assigneeName}`);
+    tasksState.reload({ silent: true });
+  }
+
+  function deleted(task) {
+    setAnnouncement(`Deleted “${task.title}”`);
+    setSelectedId(null);
+    tasksState.reload({ silent: true });
+    requestAnimationFrame(() => titleRef.current?.focus());
+  }
+
+  async function openFromNotification(item) {
+    setActionError('');
+    if (!item.isRead) await notifications.markRead(item.id).catch(() => {});
+    if (tasks.some((task) => task.id === item.taskId)) openTask(item.taskId);
+    else setActionError('That task is not in the project you have open (it may have been deleted).');
+  }
+
+  const clearFilters = () => setFilters({ ...initialFilters(user), groupBy: filters.groupBy });
+  const showWork = view === 'docket' || view === 'board';
+
+  return (
+    <div className="app">
+      <a className="skip" href="#main">Skip to content</a>
+      <Masthead user={user} view={view} onView={setView} unread={notifications.unread} onLogout={logout} />
+
+      <div className="page">
+        <div className={`workspace${selectedTask ? ' workspace--sheet' : ''}`}>
+          <main className="main" id="main" tabIndex={-1}>
+            {projectsState.loading && <Skeleton label="Loading projects" rows={3} />}
+            {projectsState.error && <InlineMessage onRetry={projectsState.reload}>{projectsState.error}</InlineMessage>}
+
+            {!projectsState.loading && !projectsState.error && !project && (
+              <EmptyState title="No project yet">
+                {isManager ? 'You do not manage a project yet.' : 'You have not been added to a project yet. Ask your manager.'}
+              </EmptyState>
+            )}
+
+            {project && (
+              <>
+                <div className="page-head">
+                  <h1 className="page-title">
+                    {projects.length > 1 ? (
+                      <>
+                        <label className="sr-only" htmlFor="project-select">Project</label>
+                        <select id="project-select" className="project-select" value={projectId ?? ''} onChange={(event) => changeProject(event.target.value)}>
+                          {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                        </select>
+                      </>
+                    ) : project.name}
+                  </h1>
+                  <p className="summary">
+                    <span><strong>{summary.open}</strong> open</span>
+                    {summary.late > 0 && <span className="summary__late"><strong>{summary.late}</strong> late</span>}
+                    <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
+                  </p>
+                </div>
+
+                <InlineMessage onDismiss={() => setActionError('')}>{actionError}</InlineMessage>
+
+                {showWork && (
+                  <>
+                    {isManager && <QuickAdd project={project} titleRef={titleRef} onCreated={created} />}
+                    <FilterBar
+                      filters={filters} onChange={setFilters} user={user} members={project.members}
+                      total={tasks.length} shown={filtered.length} activeCount={filterCount} onClear={clearFilters}
+                      searchRef={searchRef} showGroup={view === 'docket'}
+                    />
+                  </>
+                )}
+
+                {view === 'docket' && (
+                  <Docket
+                    groups={groups} loading={tasksState.loading} error={tasksState.error} onRetry={() => tasksState.reload()}
+                    totalCount={tasks.length} shownCount={filtered.length} user={user} isManager={isManager}
+                    selectedId={selectedId} busyId={busyId} doneOpen={doneOpen} onToggleDone={() => setDoneOpen((open) => !open)}
+                    onOpen={openTask} onAdvance={advance} onClearFilters={clearFilters} onAddFirst={() => titleRef.current?.focus()}
+                  />
+                )}
+                {view === 'board' && (
+                  <BoardView
+                    tasks={filtered} loading={tasksState.loading} error={tasksState.error} onRetry={() => tasksState.reload()}
+                    totalCount={tasks.length} user={user} selectedId={selectedId} busyId={busyId} onOpen={openTask} onAdvance={advance}
+                  />
+                )}
+                {view === 'inbox' && (
+                  <InboxView items={notifications.items} loading={notifications.loading} error={notifications.error} onRetry={notifications.reload} onOpen={openFromNotification} />
+                )}
+                {view === 'report' && isManager && <ReportView project={project} tasks={tasks} onOpen={openTask} />}
+              </>
+            )}
+          </main>
+
+          {selectedTask && (
+            <TaskSheet
+              key={selectedTask.id} task={selectedTask} user={user} isManager={isManager} busy={busyId === selectedTask.id}
+              onClose={closeTask} onAdvance={advance} onChanged={() => tasksState.reload({ silent: true })} onDeleted={deleted}
+              onAnnounce={setAnnouncement}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
+    </div>
+  );
+}

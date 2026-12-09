@@ -1,0 +1,108 @@
+import { PRIORITY } from './stages';
+import { daysUntilDue, isOverdue } from './dates';
+
+/* All of these work on the tasks already loaded for the open project: the API has no search or filter endpoints. */
+
+export const defaultFilters = (user) => ({
+  query: '',
+  scope: 'everyone', // members can narrow to 'mine'
+  assigneeId: '', // managers can narrow to one person
+  statuses: [],
+  priorities: [],
+  groupBy: 'due',
+});
+
+// Members start on their own work: the first question is "what do I do next?"
+export const initialFilters = (user) => ({ ...defaultFilters(user), scope: user.role === 'manager' ? 'everyone' : 'mine' });
+
+export function applyFilters(tasks, filters, user) {
+  const query = filters.query.trim().toLowerCase();
+  return tasks.filter((task) => {
+    if (filters.scope === 'mine' && task.assigneeId !== user.id) return false;
+    if (filters.assigneeId && task.assigneeId !== filters.assigneeId) return false;
+    if (filters.statuses.length && !filters.statuses.includes(task.status)) return false;
+    if (filters.priorities.length && !filters.priorities.includes(task.priority)) return false;
+    if (query && ![task.title, task.description, task.assigneeName].some((v) => (v || '').toLowerCase().includes(query))) {
+      return false;
+    }
+    return true;
+  });
+}
+
+/** How many filters differ from the starting state (this is what "Clear" resets). */
+export function activeFilterCount(filters, user) {
+  const start = initialFilters(user);
+  return [
+    filters.query.trim() !== '',
+    filters.scope !== start.scope,
+    filters.assigneeId !== '',
+    filters.statuses.length > 0,
+    filters.priorities.length > 0,
+  ].filter(Boolean).length;
+}
+
+// Soonest due first, then most important, then alphabetical: a stable, explainable order.
+export const byUrgency = (a, b) =>
+  new Date(a.dueDate) - new Date(b.dueDate) ||
+  (PRIORITY[b.priority]?.level ?? 0) - (PRIORITY[a.priority]?.level ?? 0) ||
+  a.title.localeCompare(b.title);
+
+const DUE_GROUPS = [
+  ['overdue', 'Overdue'],
+  ['today', 'Today'],
+  ['week', 'Next 7 days'],
+  ['later', 'Later'],
+  ['done', 'Done'],
+];
+
+function dueBucket(task, now) {
+  if (task.status === 'Done') return 'done';
+  const days = daysUntilDue(task, now);
+  if (days < 0) return 'overdue';
+  if (days === 0) return 'today';
+  return days <= 7 ? 'week' : 'later';
+}
+
+/** Groups already-filtered tasks. Empty groups are left out. */
+export function groupTasks(tasks, groupBy, now = new Date()) {
+  const sorted = [...tasks].sort(byUrgency);
+
+  if (groupBy === 'stage') {
+    return ['To Do', 'In Progress', 'Done']
+      .map((status) => ({ key: status, label: status === 'In Progress' ? 'In progress' : status, tasks: sorted.filter((t) => t.status === status) }))
+      .filter((group) => group.tasks.length);
+  }
+
+  if (groupBy === 'person') {
+    const names = [...new Set(sorted.map((t) => t.assigneeName))].sort((a, b) => a.localeCompare(b));
+    return names.map((name) => ({ key: name, label: name, tasks: sorted.filter((t) => t.assigneeName === name) }));
+  }
+
+  return DUE_GROUPS
+    .map(([key, label]) => ({ key, label, tasks: sorted.filter((t) => dueBucket(t, now) === key) }))
+    .filter((group) => group.tasks.length);
+}
+
+/** Open and late counts for the page summary. */
+export function summarize(tasks, now = new Date()) {
+  return {
+    open: tasks.filter((t) => t.status !== 'Done').length,
+    late: tasks.filter((t) => isOverdue(t, now)).length,
+  };
+}
+
+/** Who is carrying what: derived from the loaded tasks, so it always agrees with the board. */
+export function workloadByPerson(tasks, now = new Date()) {
+  const people = new Map();
+  for (const task of tasks) {
+    const row = people.get(task.assigneeId) ?? { assigneeId: task.assigneeId, name: task.assigneeName, todo: 0, doing: 0, done: 0, late: 0 };
+    if (task.status === 'To Do') row.todo += 1;
+    else if (task.status === 'In Progress') row.doing += 1;
+    else row.done += 1;
+    if (isOverdue(task, now)) row.late += 1;
+    people.set(task.assigneeId, row);
+  }
+  return [...people.values()]
+    .map((row) => ({ ...row, open: row.todo + row.doing }))
+    .sort((a, b) => b.open - a.open || a.name.localeCompare(b.name));
+}

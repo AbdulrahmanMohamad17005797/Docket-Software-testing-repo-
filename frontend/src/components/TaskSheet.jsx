@@ -1,0 +1,186 @@
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { api } from '../api/client';
+import { dueLabel, formatDateTime } from '../domain/dates';
+import { RECURRENCE, RECURRENCES, STAGE } from '../domain/stages';
+import ConfirmDialog from './ui/ConfirmDialog';
+import Icon from './ui/Icon';
+import InlineMessage from './ui/InlineMessage';
+import Person from './ui/Person';
+import PriorityMark from './ui/PriorityMark';
+import StageGlyph from './ui/StageGlyph';
+
+/**
+ * Everything about one task, beside the list so the user keeps their place.
+ * Only what the API supports is editable: the stage (by the assignee), the repeat setting and deletion (by managers),
+ * and comments (by everyone in the project).
+ */
+export default function TaskSheet({ task, user, isManager, busy, onClose, onAdvance, onChanged, onDeleted, onAnnounce }) {
+  const uid = useId();
+  const headingRef = useRef(null);
+  const stage = STAGE[task.status];
+  const due = dueLabel(task);
+  const canAdvance = task.assigneeId === user.id && Boolean(stage.next);
+
+  const [comments, setComments] = useState([]);
+  const [loadingComments, setLoadingComments] = useState(true);
+  const [commentsError, setCommentsError] = useState('');
+  const [text, setText] = useState('');
+  const [posting, setPosting] = useState(false);
+  const [postError, setPostError] = useState('');
+  const [repeat, setRepeat] = useState(task.recurrence);
+  const [actionError, setActionError] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  // Move focus to the task title when a task opens, so keyboard and screen reader users land on it.
+  useEffect(() => { headingRef.current?.focus(); }, [task.id]);
+  useEffect(() => { setRepeat(task.recurrence); }, [task.recurrence]);
+
+  const loadComments = useCallback(async () => {
+    try {
+      setComments(await api.listComments(task.id));
+      setCommentsError('');
+    } catch (err) {
+      setCommentsError(err.message);
+    } finally {
+      setLoadingComments(false);
+    }
+  }, [task.id]);
+  useEffect(() => { setLoadingComments(true); loadComments(); }, [loadComments]);
+
+  async function postComment(event) {
+    event.preventDefault();
+    if (posting) return;
+    setPosting(true);
+    setPostError('');
+    try {
+      await api.addComment(task.id, text);
+      setText('');
+      await loadComments();
+    } catch (err) {
+      setPostError(err.message);
+    } finally {
+      setPosting(false);
+    }
+  }
+
+  async function changeRepeat(event) {
+    const value = event.target.value;
+    setRepeat(value);
+    setActionError('');
+    try {
+      await api.setRecurrence(task.id, value);
+      onAnnounce(`Repeat set to “${RECURRENCE[value].label}”`);
+      onChanged();
+    } catch (err) {
+      setRepeat(task.recurrence);
+      setActionError(err.message);
+    }
+  }
+
+  async function confirmDelete() {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await api.deleteTask(task.id);
+      setConfirming(false);
+      onDeleted(task);
+    } catch (err) {
+      setDeleteError(err.message);
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <aside className="sheet" aria-label="Task details">
+      <header className="sheet__head">
+        <div>
+          <p className="sheet__stage"><StageGlyph status={task.status} size={16} /><span>{stage.label}</span></p>
+          <h2 className="sheet__title" ref={headingRef} tabIndex={-1}>{task.title}</h2>
+        </div>
+        <button type="button" className="btn btn--quiet btn--icon" onClick={onClose} aria-label="Close task"><Icon name="close" /></button>
+      </header>
+
+      <section className="sheet__section" aria-label="Stage">
+        {canAdvance ? (
+          <div className="sheet__advance">
+            <button type="button" className="btn btn--primary" data-focus="advance" aria-disabled={busy} onClick={() => { if (!busy) onAdvance(task); }}>
+              {busy ? 'Moving…' : `${stage.verb} this task`}
+            </button>
+            <p className="sheet__hint">Moves it to {STAGE[stage.next].label}. Only you can do this.</p>
+          </div>
+        ) : (
+          <p className="sheet__hint">
+            {stage.next ? `Only ${task.assigneeName} can move this task.` : 'This task is finished.'}
+          </p>
+        )}
+        <InlineMessage>{actionError}</InlineMessage>
+      </section>
+
+      <section className="sheet__section" aria-label="Details">
+        <dl className="facts">
+          <dt>Assignee</dt><dd><Person name={task.assigneeName} /></dd>
+          <dt>Due</dt><dd>{due.detail ? `${due.text} · ${due.detail}` : due.text}</dd>
+          <dt>Priority</dt><dd><PriorityMark priority={task.priority} /></dd>
+          <dt>Repeat</dt>
+          <dd>
+            {isManager ? (
+              <>
+                <label className="sr-only" htmlFor={`${uid}-repeat`}>Repeat</label>
+                <select id={`${uid}-repeat`} className="select select--inline" value={repeat} onChange={changeRepeat}>
+                  {RECURRENCES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+              </>
+            ) : RECURRENCE[task.recurrence]?.label}
+          </dd>
+        </dl>
+        {task.description ? <p className="sheet__desc">{task.description}</p> : <p className="sheet__hint">No description.</p>}
+      </section>
+
+      <section className="sheet__section" aria-labelledby={`${uid}-comments`}>
+        <h3 className="sheet__h" id={`${uid}-comments`}>Comments{comments.length ? ` (${comments.length})` : ''}</h3>
+        {loadingComments && <p className="sheet__hint" role="status">Loading comments…</p>}
+        {commentsError && <InlineMessage onRetry={loadComments}>{commentsError}</InlineMessage>}
+        {!loadingComments && !commentsError && comments.length === 0 && <p className="sheet__hint">No comments yet. Start the conversation below.</p>}
+        {comments.length > 0 && (
+          <ol className="comments" aria-label="Comments">
+            {comments.map((comment) => (
+              <li key={comment.id}>
+                <div className="comment__head">
+                  <span className="comment__who">{comment.authorName}</span>
+                  <time className="comment__time" dateTime={comment.createdAt}>{formatDateTime(comment.createdAt)}</time>
+                </div>
+                <p className="comment__text">{comment.text}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+        <form className="composer" onSubmit={postComment} noValidate>
+          <div className="field">
+            <label className="field__label" htmlFor={`${uid}-comment`}>Add a comment</label>
+            <textarea id={`${uid}-comment`} className="textarea" rows="2" value={text} onChange={(event) => setText(event.target.value)}
+              aria-invalid={Boolean(postError)} aria-describedby={postError ? `${uid}-comment-error` : undefined} />
+          </div>
+          <InlineMessage id={`${uid}-comment-error`}>{postError}</InlineMessage>
+          <div><button type="submit" className="btn" aria-disabled={posting}>{posting ? 'Posting…' : 'Post comment'}</button></div>
+        </form>
+      </section>
+
+      {isManager && (
+        <section className="sheet__section" aria-label="Manage task">
+          <button type="button" className="btn btn--danger" onClick={() => { setDeleteError(''); setConfirming(true); }}>
+            <Icon name="trash" /> Delete task
+          </button>
+        </section>
+      )}
+
+      {confirming && (
+        <ConfirmDialog title="Delete this task?" confirmLabel="Delete task" busy={deleting} error={deleteError}
+          onConfirm={confirmDelete} onCancel={() => setConfirming(false)}>
+          “{task.title}” will be removed for everyone. This cannot be undone.
+        </ConfirmDialog>
+      )}
+    </aside>
+  );
+}

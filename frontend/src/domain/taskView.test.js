@@ -1,0 +1,92 @@
+import { describe, expect, test } from 'vitest';
+import { activeFilterCount, applyFilters, byUrgency, groupTasks, initialFilters, summarize, workloadByPerson } from './taskView';
+import { alice, bob, daysFromNow, makeTask, manager } from '../test/fixtures';
+
+const tasks = [
+  makeTask({ id: 'late', title: 'Late one', dueDate: daysFromNow(-2), priority: 'high' }),
+  makeTask({ id: 'today', title: 'Due today', dueDate: daysFromNow(0) }),
+  makeTask({ id: 'soon', title: 'Soon', dueDate: daysFromNow(4), assigneeId: bob.id, assigneeName: bob.name, description: 'ship the banner' }),
+  makeTask({ id: 'far', title: 'Far away', dueDate: daysFromNow(30), priority: 'low' }),
+  makeTask({ id: 'done', title: 'Finished', status: 'Done', dueDate: daysFromNow(-9) }),
+  makeTask({ id: 'doing', title: 'In flight', status: 'In Progress', dueDate: daysFromNow(2), assigneeId: bob.id, assigneeName: bob.name }),
+];
+const ids = (list) => list.map((t) => t.id);
+
+describe('starting filters', () => {
+  test('a member starts on their own work, a manager on everyone', () => {
+    expect(initialFilters(alice).scope).toBe('mine');
+    expect(initialFilters(manager).scope).toBe('everyone');
+  });
+});
+
+describe('applyFilters (the API has no search or filter endpoints, so this runs on the loaded tasks)', () => {
+  test('"mine" keeps only the member\'s own tasks', () => {
+    const result = applyFilters(tasks, { ...initialFilters(alice) }, alice);
+    expect(ids(result)).toEqual(['late', 'today', 'far', 'done']);
+  });
+  test('"everyone" keeps all tasks', () => {
+    expect(applyFilters(tasks, { ...initialFilters(alice), scope: 'everyone' }, alice)).toHaveLength(6);
+  });
+  test('a manager can narrow to one person', () => {
+    expect(ids(applyFilters(tasks, { ...initialFilters(manager), assigneeId: bob.id }, manager))).toEqual(['soon', 'doing']);
+  });
+  test('stage and priority filters combine', () => {
+    const filters = { ...initialFilters(manager), statuses: ['To Do'], priorities: ['high'] };
+    expect(ids(applyFilters(tasks, filters, manager))).toEqual(['late']);
+  });
+  test('search looks at title, description and person, ignoring case', () => {
+    const find = (query) => ids(applyFilters(tasks, { ...initialFilters(manager), query }, manager));
+    expect(find('FAR AWAY')).toEqual(['far']);
+    expect(find('banner')).toEqual(['soon']);
+    expect(find('bob')).toEqual(['soon', 'doing']);
+    expect(find('zzz')).toEqual([]);
+  });
+});
+
+describe('activeFilterCount', () => {
+  test('the starting state has no active filters, even for members (whose start is "mine")', () => {
+    expect(activeFilterCount(initialFilters(alice), alice)).toBe(0);
+    expect(activeFilterCount(initialFilters(manager), manager)).toBe(0);
+  });
+  test('counts each kind of filter once', () => {
+    const filters = { ...initialFilters(alice), scope: 'everyone', query: 'x', statuses: ['Done', 'To Do'], priorities: ['low'] };
+    expect(activeFilterCount(filters, alice)).toBe(4);
+  });
+});
+
+describe('grouping by due date answers "what is late and what is next"', () => {
+  test('buckets, in urgency order, leaving empty ones out', () => {
+    const groups = groupTasks(tasks, 'due');
+    expect(groups.map((g) => g.label)).toEqual(['Overdue', 'Today', 'Next 7 days', 'Later', 'Done']);
+    expect(ids(groups[0].tasks)).toEqual(['late']);
+    expect(ids(groups[2].tasks)).toEqual(['doing', 'soon']); // soonest first
+  });
+  test('a Done task is never in "Overdue", however old', () => {
+    expect(ids(groupTasks(tasks, 'due').find((g) => g.key === 'overdue').tasks)).not.toContain('done');
+  });
+  test('groups by stage and by person', () => {
+    expect(groupTasks(tasks, 'stage').map((g) => g.label)).toEqual(['To Do', 'In progress', 'Done']);
+    expect(groupTasks(tasks, 'person').map((g) => g.label)).toEqual(['Alice Member', 'Bob Member']);
+  });
+});
+
+describe('ordering', () => {
+  test('soonest due first, then higher priority, then title', () => {
+    const a = makeTask({ id: 'a', title: 'B', dueDate: daysFromNow(1), priority: 'low' });
+    const b = makeTask({ id: 'b', title: 'A', dueDate: daysFromNow(1), priority: 'high' });
+    const c = makeTask({ id: 'c', title: 'A', dueDate: daysFromNow(0), priority: 'low' });
+    expect(ids([a, b, c].sort(byUrgency))).toEqual(['c', 'b', 'a']);
+  });
+});
+
+describe('summaries', () => {
+  test('open and late counts', () => expect(summarize(tasks)).toEqual({ open: 5, late: 1 }));
+
+  test('workload per person adds up to the same tasks', () => {
+    const rows = workloadByPerson(tasks);
+    const bobRow = rows.find((r) => r.assigneeId === bob.id);
+    expect(bobRow).toMatchObject({ todo: 1, doing: 1, done: 0, open: 2, late: 0 });
+    expect(rows.find((r) => r.assigneeId === alice.id)).toMatchObject({ todo: 3, done: 1, late: 1 });
+    expect(rows.reduce((sum, r) => sum + r.todo + r.doing + r.done, 0)).toBe(tasks.length);
+  });
+});

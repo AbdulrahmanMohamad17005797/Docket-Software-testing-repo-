@@ -1,0 +1,68 @@
+/* Docket design tokens. One light theme, deliberately (no half-dark mode). */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --paper: #f2eee4;
+  --sheet: #fbf9f3;
+  --sunk: #e8e2d3;
+
+  /* Ink */
+  --ink: #1d1b17;
+  --ink-2: #4a453a;
+  --ink-3: #625c4d;
+
+  /* Rules */
+  --rule: #d6cfbf;
+  --rule-strong: #8c8370;
+
+  /* Action and focus */
+  --action: #1d1b17;
+  --action-text: #fbf9f3;
+  --focus: #1f4fd1;
+
+  /* Stage colours (always paired with a glyph and a word) */
+  --todo: #4a453a;
+  --doing: #8a5200;
+  --done: #2a6339;
+
+  /* Lateness / danger */
+  --late: #ae2e16;
+  --late-tint: #f6e2db;
+
+  /* Type */
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.75rem;
+  --t-2xl: 2.75rem;
+
+  /* Spacing (4 px base) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+
+  /* Shape */
+  --r-1: 3px;
+  --r-2: 6px;
+
+  /* Layers: the only place shadows are used */
+  --lift: 0 10px 30px rgb(29 27 23 / 0.16), 0 1px 3px rgb(29 27 23 / 0.12);
+
+  /* Motion */
+  --dur: 140ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Layout */
+  --masthead-h: 3.5rem;
+  --nav-h: 3.5rem;
+  --sheet-w: 27rem;
+  --page-max: 78rem;
+}

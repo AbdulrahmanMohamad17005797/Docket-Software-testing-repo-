@@ -1,0 +1,151 @@
+const { ROLES, STATUS } = require('../domain/constants');
+const { requireProject, findMember, assertCanAccess, assertManager } = require('../domain/projectAccess');
+const { ValidationError, ForbiddenError, NotFoundError } = require('../domain/errors');
+const { validateNewTask } = require('../domain/taskValidation');
+const { isValidTransition } = require('../domain/statusRules');
+const { assertValidRecurrence } = require('../domain/recurrence');
+const { TASK_EVENTS } = require('./TaskEventBus');
+
+/**
+ * Everything that happens to a task.
+ * Subject side of the Observer pattern: it publishes task events and does not know who listens.
+ * Owners: Omar (reading, Phase 1) · Abdulrahman (FR1) · Hassan (FR2) · Zeyad (FR5).
+ */
+class TaskService {
+  constructor({ taskRepository, projectRepository, eventBus, clock }) {
+    this.taskRepository = taskRepository;
+    this.projectRepository = projectRepository;
+    this.eventBus = eventBus;
+    this.clock = clock;
+  }
+
+  // ───────────── Omar, Phase 1: reading projects and tasks ─────────────
+
+  /**
+   * requires: user is the logged-in user
+   * effects:  returns the projects the user manages (manager) or belongs to (member)
+   * modifies: nothing
+   */
+  listProjects(user) {
+    return user.role === ROLES.MANAGER
+      ? this.projectRepository.findByManager(user.id)
+      : this.projectRepository.findByMember(user.id);
+  }
+
+  /**
+   * requires: user is the logged-in user
+   * effects:  returns the project's tasks, oldest first
+   * throws:   NotFoundError (404) unknown project · ForbiddenError (403) not in the project
+   * modifies: nothing
+   */
+  async listByProject(user, projectId) {
+    assertCanAccess(await requireProject(this.projectRepository, projectId), user);
+    return this.taskRepository.findByProject(projectId);
+  }
+
+  // ───────────── Abdulrahman, Phase 2: FR1 create and assign, delete ─────────────
+
+  /**
+   * FR1 — the manager creates a task and assigns it to a project member.
+   *
+   * requires: manager is the logged-in manager; input = { projectId, title, dueDate, assigneeId,
+   *           description?, priority?, recurrence? }
+   * effects:  saves a new task with status "To Do", publishes TASK_EVENTS.ASSIGNED, returns the task
+   * throws:   404 unknown project · 403 not this project's manager ·
+   *           400 missing title, bad/past due date, bad priority/recurrence, assignee not in the project
+   * modifies: tasks collection (+ notifications, through the observer)
+   */
+  async create(manager, input) {
+    const project = await requireProject(this.projectRepository, input.projectId);
+    assertManager(project, manager);
+    const fields = validateNewTask(input, this.clock.now());
+    const assignee = findMember(project, input.assigneeId);
+    if (!assignee) throw new ValidationError('Assignee must be a member of the project');
+
+    const task = await this.taskRepository.create({
+      title: fields.title,
+      description: fields.description,
+      projectId: project.id,
+      assigneeId: assignee.id,
+      assigneeName: assignee.name,
+      createdBy: manager.id,
+      status: STATUS.TODO,
+      priority: fields.priority,
+      dueDate: fields.dueDate,
+      recurrence: fields.recurrence,
+      nextCopyCreated: false,
+      createdAt: this.clock.now(),
+    });
+
+    await this.eventBus.publish(TASK_EVENTS.ASSIGNED, { task });
+    return task;
+  }
+
+  /**
+   * NFR1 lists deleting a task as a manager-only action.
+   *
+   * requires: manager is the logged-in manager
+   * effects:  the task no longer exists
+   * throws:   404 unknown task · 403 not this project's manager
+   * modifies: tasks collection
+   */
+  async remove(manager, taskId) {
+    const task = await this.#requireManagedTask(manager, taskId);
+    await this.taskRepository.delete(task.id);
+  }
+
+  // ───────────── Hassan, Phase 2: FR2 status flow ─────────────
+
+  /**
+   * FR2 — the assignee moves a task one step forward.
+   *
+   * requires: user is the logged-in user
+   * effects:  saves the new status, publishes TASK_EVENTS.STATUS_CHANGED, returns the updated task
+   * throws:   404 unknown task · 403 not the assignee · 400 not the next step (e.g. To Do → Done)
+   * modifies: the task's status (+ notifications, through the observer)
+   */
+  async changeStatus(user, taskId, newStatus) {
+    const task = await this.#requireTask(taskId);
+    if (task.assigneeId !== user.id) throw new ForbiddenError('Only the assignee can change the status');
+    if (!isValidTransition(task.status, newStatus)) {
+      throw new ValidationError(`A task cannot move from "${task.status}" to "${newStatus}"`);
+    }
+
+    const updated = await this.taskRepository.update(task.id, { status: newStatus });
+    await this.eventBus.publish(TASK_EVENTS.STATUS_CHANGED, { task: updated, actor: user, status: newStatus });
+    return updated;
+  }
+
+  // ───────────── Zeyad, Phase 2: FR5 make a task repeat ─────────────
+
+  /**
+   * FR5 — the manager sets a task to repeat daily or weekly (or stops it with "none").
+   * The "next copy already created" flag is NOT reset, so changing the rule never makes a duplicate copy.
+   *
+   * requires: manager is the logged-in manager
+   * effects:  saves the new recurrence and returns the updated task
+   * throws:   404 unknown task · 403 not this project's manager · 400 unknown recurrence
+   * modifies: the task's recurrence field
+   */
+  async setRecurrence(manager, taskId, recurrence) {
+    const task = await this.#requireManagedTask(manager, taskId);
+    assertValidRecurrence(recurrence);
+    return this.taskRepository.update(task.id, { recurrence });
+  }
+
+  // ───────────── Omar, Phase 1: private helpers used by the methods above (DRY) ─────────────
+
+  async #requireTask(taskId) {
+    const task = await this.taskRepository.findById(taskId);
+    if (!task) throw new NotFoundError('Task not found');
+    return task;
+  }
+
+  async #requireManagedTask(manager, taskId) {
+    const task = await this.#requireTask(taskId);
+    assertManager(await requireProject(this.projectRepository, task.projectId), manager);
+    return task;
+  }
+}
+
+module.exports = { TaskService };
