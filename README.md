@@ -161,9 +161,10 @@ a screen reader, and the contrast figures were computed from the palette, not me
 | Git history from Milestone 3 on | Evidence for TDD |
 
 ## Deployment (bonus)
-In production the backend also serves the built React app, so the whole system is **one web service** with one address.
-`DEPLOY.md` gives the exact steps for a free MongoDB Atlas database and a free Render service (`render.yaml`), plus a
-`Dockerfile` for any other host. Before submission the production build passed the full end-to-end suite from one address.
+**Live: <https://docket-lac.vercel.app>** (free Vercel Hobby plan + free MongoDB Atlas M0). The repository includes a
+serverless entry point (`index.js`, `backend/src/vercel-app.js`) and `vercel.json`; the backend still serves the built
+React app in local, Docker and Render production. `DEPLOY.md` gives the exact Vercel steps, environment variables and
+the seeding command, plus the Render blueprint (`render.yaml`) and a `Dockerfile` for any other host.
 
 ## Configuration for a deployed build
 
@@ -171,5 +172,6 @@ In production the backend also serves the built React app, so the whole system i
 |---|---|---|
 | `backend/.env` | `MONGO_URI`, `JWT_SECRET`, `PORT`, `RECURRENCE_CRON` | database, token signing, port, recurring-task schedule |
 | `backend/.env` | `FRONTEND_DIST` | optional: folder of the built front end to serve (default `../frontend/dist`, used when it exists) |
+| Vercel (Production) | `MONGO_URI`, `JWT_SECRET`, `CRON_SECRET`, `VITE_DEMO_ACCOUNTS` | Atlas connection, token signing, Vercel Cron authentication, demo-account buttons |
 | `frontend/.env` | `VITE_API_URL` | public address of the API, e.g. `https://api.example.com/api` (empty in development) |
 | `frontend/.env` | `VITE_DEMO_ACCOUNTS` | `true` shows the demo-account buttons on the login screen |

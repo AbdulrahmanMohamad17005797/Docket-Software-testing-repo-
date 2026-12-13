@@ -14,17 +14,22 @@ const reportRoutes = require('./routes/report.routes');
  *
  * requires: container = { services, tokenService } from buildContainer;
  *           staticDir (optional) = folder of the built React app (frontend/dist), used in production
+ *           apiReady (optional) = middleware that makes the data layer ready (serverless: connect lazily)
+ *           cronHandler (optional) = handler for GET /api/cron/recurrence (serverless: Vercel Cron)
  * effects:  returns an Express app; /api/health and /api/auth are public,
  *           every other /api route needs a valid Bearer token;
  *           with staticDir, every other GET returns the React app (one service for the whole system)
  * modifies: nothing
  */
-function createApp({ services, tokenService, staticDir }) {
+function createApp({ services, tokenService, staticDir, apiReady, cronHandler }) {
   const app = express();
   app.use(cors());
   app.use(express.json());
 
+  // /api/health is answered before the database check so the platform can probe it during a cold start.
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  if (apiReady) app.use('/api', apiReady);
+  if (cronHandler) app.get('/api/cron/recurrence', cronHandler);
   app.use('/api/auth', authRoutes(services));
 
   // Everything below requires a logged-in user.

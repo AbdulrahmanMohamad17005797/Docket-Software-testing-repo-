@@ -1,0 +1,15 @@
+# Files the Vercel CLI does not need to upload; Vercel installs dependencies itself.
+.git
+.github
+.vercel
+node_modules
+**/node_modules
+coverage
+**/coverage
+frontend/test-results
+frontend/playwright-report
+docs
+*.env
+**.env
+.env
+.env.*

@@ -6,7 +6,54 @@ so there is one address and no CORS set-up. The database is a free MongoDB Atlas
 Tested before submission: the production build served by the backend passed the full end-to-end suite (35/35 on Chromium)
 from a single address (`docs/tdd-log/14-e2e-production-mode.txt`).
 
-## Step 1 — Database: MongoDB Atlas (≈ 5 min)
+## Live deployment on Vercel (free)
+
+**https://docket-lac.vercel.app** — manager `manager@example.com` / `password123` (demo buttons are shown on the login page).
+
+Vercel cannot run a long-lived `node src/server.js`, so the deployment uses the serverless entry point instead:
+
+| File | Job |
+|---|---|
+| `index.js` | Vercel's Express entry point; exports the same app the local server uses |
+| `backend/src/vercel-app.js` | Reuses one MongoDB connection across warm invocations; exposes `GET /api/cron/recurrence` for Vercel Cron |
+| `vercel.json` | Express framework preset, `fra1` region, daily cron at 00:05, `/` → `/index.html` |
+| `scripts/prepare-public.js` | Copies `frontend/dist` to `public/` after the Vite build (Vercel serves static files from `public/`) |
+
+Environment variables (Vercel → Project → Settings → Environment Variables, Production):
+
+| Variable | Value |
+|---|---|
+| `MONGO_URI` | the Atlas connection string (`.../docket?retryWrites=true&w=majority`) |
+| `JWT_SECRET` | a long random string |
+| `CRON_SECRET` | a long random string; Vercel sends it as `Authorization: Bearer …` to the cron route |
+| `VITE_DEMO_ACCOUNTS` | `true` (shows the demo-account buttons in the production build) |
+
+Deploy or update:
+
+```bash
+npm run build            # creates frontend/dist and public/ (public/ is uploaded by the CLI)
+vercel link --yes --project docket
+vercel deploy --prod --yes
+```
+
+Seed the database once (from the project folder; the machine's IP must be allowed in Atlas Network Access):
+
+```bash
+cd backend
+# PowerShell:
+$env:MONGO_URI="mongodb+srv://.../docket?retryWrites=true&w=majority"; npm run seed
+# macOS / Linux:
+MONGO_URI="mongodb+srv://.../docket?retryWrites=true&w=majority" npm run seed
+```
+
+Notes:
+- Keep `public/` in the upload. The Vercel Express preset only serves static files that were in the uploaded source, not files created during the remote build, so run `npm run build` before `vercel deploy` (or commit `public/`).
+- Vercel Hobby runs the cron once a day; FR5's job therefore runs daily. The route rejects requests without `CRON_SECRET`.
+- The free plan is enough for the course demo; functions cold-start in about a second.
+
+## Alternative: Render (step by step)
+
+### Step 1 — Database: MongoDB Atlas (≈ 5 min)
 1. Sign up at <https://www.mongodb.com/cloud/atlas/register> and create a **free M0** cluster (any region near Europe).
 2. **Database Access** → *Add New Database User* → choose a username and password (avoid `@ : / ?` in the password).
 3. **Network Access** → *Add IP Address* → **Allow access from anywhere** (`0.0.0.0/0`). Render's addresses change, so this is needed.
@@ -15,7 +62,7 @@ from a single address (`docs/tdd-log/14-e2e-production-mode.txt`).
    mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/task_management?retryWrites=true&w=majority
    ```
 
-## Step 2 — Put the code on GitHub (≈ 3 min)
+### Step 2 — Put the code on GitHub (≈ 3 min)
 Render deploys from a Git repository. The project already is one (its history shows the TDD cycles).
 1. Create an **empty** repository on <https://github.com/new> (no README, no .gitignore).
 2. In the project folder:
@@ -24,13 +71,13 @@ Render deploys from a Git repository. The project already is one (its history sh
    git push -u origin main
    ```
 
-## Step 3 — Web service: Render (≈ 10 min, mostly waiting)
+### Step 3 — Web service: Render (≈ 10 min, mostly waiting)
 1. Sign up at <https://render.com> with your GitHub account.
 2. **New** → **Blueprint** → pick the repository. Render reads `render.yaml`.
 3. When it asks for **MONGO_URI**, paste the Atlas string from step 1. (`JWT_SECRET` is generated for you.)
 4. Click **Apply** and wait for the build to finish ("Live"). Your address looks like `https://docket-xxxx.onrender.com`.
 
-## Step 4 — Demo data (once, from your laptop)
+### Step 4 — Demo data (once, from your laptop)
 ```bash
 cd backend
 npm install
@@ -41,7 +88,7 @@ $env:MONGO_URI="mongodb+srv://...the Atlas string..."; npm run seed
 ```
 Then log in at your Render address as `manager@example.com` / `password123` (or press a demo-account button).
 
-## Step 5 — Check it
+### Step 5 — Check it
 - `https://YOUR-APP.onrender.com/api/health` shows `{"status":"ok"}`.
 - Optional: run the end-to-end tests against the live site (this adds test tasks to the database):
   ```bash
@@ -49,7 +96,7 @@ Then log in at your Render address as `manager@example.com` / `password123` (or 
   E2E_BASE_URL=https://YOUR-APP.onrender.com npx playwright test --project=chromium
   ```
 
-## Good to know for the demo
+### Good to know for the demo
 - The free plan **sleeps after 15 minutes** without visits; the first visit then takes about a minute. Open the site
   a few minutes before the discussion.
 - To show FR5 live, set `RECURRENCE_CRON` to `* * * * *` in Render → *Environment* (the job then runs every minute).
