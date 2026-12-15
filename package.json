@@ -9,7 +9,11 @@
   },
   "scripts": {
     "build": "npm --prefix frontend ci && npm --prefix frontend run build && node scripts/prepare-public.js",
-    "start": "node backend/src/server.js"
+    "start": "node backend/src/server.js",
+    "perf": "k6 run perf/k6-read.js",
+    "perf:load": "k6 run -e SCENARIO=load perf/k6-read.js",
+    "perf:stress": "k6 run -e SCENARIO=stress perf/k6-read.js",
+    "perf:write": "k6 run perf/k6-write.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

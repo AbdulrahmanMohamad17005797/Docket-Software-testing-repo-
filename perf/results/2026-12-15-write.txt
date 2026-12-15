@@ -1,0 +1,35 @@
+﻿  # THRESHOLDS 
+    create_task_duration
+    [PASS] 'p(95)<2500' p(95)=210.36ms
+    delete_task_duration
+    [PASS] 'p(95)<2500' p(95)=267.57ms
+    http_req_failed
+    [PASS] 'rate<0.01' rate=0.00%
+    write_failures
+    [PASS] 'rate<0.01' rate=0.00%
+  # TOTAL RESULTS 
+    checks_total.......: 31      1.467048/s
+    checks_succeeded...: 100.00% 31 out of 31
+    checks_failed......: 0.00%   0 out of 31
+    [PASS] setup: login returns 200
+    [PASS] create task: 201
+    [PASS] delete task: 204
+    CUSTOM
+    create_task_duration...........: avg=169.07ms min=128.43ms med=168.85ms p(90)=185.3ms  p(95)=210.36ms p(99)=250.22ms max=260.19ms
+    delete_task_duration...........: avg=179.32ms min=122ms    med=148.74ms p(90)=253.52ms p(95)=267.57ms p(99)=283.71ms max=287.75ms
+    write_failures.................: 0.00%  0 out of 30
+    HTTP
+    http_req_duration..............: avg=175.85ms min=122ms    med=161.28ms p(90)=257.57ms p(95)=261.55ms p(99)=280.14ms max=287.75ms
+      { expected_response:true }...: avg=175.85ms min=122ms    med=161.28ms p(90)=257.57ms p(95)=261.55ms p(99)=280.14ms max=287.75ms
+    http_req_failed................: 0.00%  0 out of 32
+    http_reqs......................: 32     1.514373/s
+    EXECUTION
+    iteration_duration.............: avg=1.36s    min=1.25s    med=1.31s    p(90)=1.48s    p(95)=1.5s     p(99)=1.51s    max=1.51s   
+    iterations.....................: 15     0.709862/s
+    vus............................: 1      min=1       max=1
+    vus_max........................: 1      min=1       max=1
+    NETWORK
+    data_received..................: 23 kB  1.1 kB/s
+    data_sent......................: 8.6 kB 405 B/s
+running (21.1s), 0/1 VUs, 15 complete and 0 interrupted iterations
+writes [PASS] [ 100% ] 1 VUs  20s

@@ -1,0 +1,39 @@
+﻿  # THRESHOLDS 
+    http_req_duration
+    [PASS] 'p(95)<2000' p(95)=174.14ms
+    [PASS] 'p(99)<4000' p(99)=235.64ms
+    http_req_failed
+    [FAIL] 'rate<0.01' rate=11.47%
+    read_failures
+    [FAIL] 'rate<0.01' rate=11.49%
+  # TOTAL RESULTS 
+    checks_total.......: 1907   17.697261/s
+    checks_succeeded...: 88.51% 1688 out of 1907
+    checks_failed......: 11.48% 219 out of 1907
+    [PASS] setup: login returns 200
+    [PASS] setup: the seeded project exists
+    [PASS] projects: 200
+    [PASS] tasks: 200
+    [FAIL] comments: 200
+      Ôå│  42% ÔÇö [PASS] 162 / [FAIL] 219
+    [PASS] notifications: 200
+    [PASS] report: 200
+    CUSTOM
+    api_latency....................: avg=134.2ms  min=98.33ms med=128.42ms p(90)=158.66ms p(95)=173.16ms p(99)=231.68ms max=433.15ms
+    read_failures..................: 11.49% 219 out of 1905
+    HTTP
+    http_req_duration..............: avg=134.28ms min=98.33ms med=128.43ms p(90)=159ms    p(95)=174.14ms p(99)=235.64ms max=433.15ms
+      { expected_response:true }...: avg=134.94ms min=98.33ms med=128.83ms p(90)=161.06ms p(95)=176.67ms p(99)=239.27ms max=433.15ms
+    http_req_failed................: 11.47% 219 out of 1908
+    http_reqs......................: 1908   17.706541/s
+    EXECUTION
+    iteration_duration.............: avg=2.18s    min=1.61s   med=2.15s    p(90)=2.58s    p(95)=2.64s    p(99)=2.82s    max=2.95s   
+    iterations.....................: 381    3.53574/s
+    vus............................: 1      min=0           max=10
+    vus_max........................: 10     min=10          max=10
+    NETWORK
+    data_received..................: 1.0 MB 9.3 kB/s
+    data_sent......................: 99 kB  917 B/s
+running (1m47.8s), 00/10 VUs, 381 complete and 0 interrupted iterations
+load [PASS] [ 100% ] 00/10 VUs  1m45s
+been crossed"

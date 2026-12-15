@@ -61,7 +61,7 @@ Search, filters, grouping and the per-person workload run on the tasks already l
 | **Report** (managers) | Stage counts summed to a total, overdue list, workload per person |
 | **Task panel** | Stage action for the assignee; details; **Edit details** / reassign, repeat setting and delete (managers); comments |
 
-## Tests (four levels, test-first for Milestone 3)
+## Tests (four levels, test-first for Milestone 3, plus a k6 load test)
 
 | Level | Where | Command | What it checks |
 |---|---|---|---|
@@ -69,11 +69,17 @@ Search, filters, grouping and the per-person workload run on the tasks already l
 | Front-end unit / component / integration | `frontend/src/**/*.test.*` (15 files, 140 tests) | `cd frontend && npm test` | domain logic (grouping, filters, dates), every component, and the whole workspace against a mocked API |
 | End-to-end (real browser) | `frontend/e2e` (13 spec files, 35 tests) | `cd frontend && npx playwright install && npm run test:e2e` | the whole stack through the UI, per user story, plus keyboard use, errors and 360 px |
 | Accessibility scan | `frontend/e2e/a11y.spec.js` | included in `npm run test:e2e` | automated WCAG 2.1 A/AA scan (axe) of login, docket, task panel, delete dialog, board, inbox, report and the phone layout |
+| Performance / load (k6) | `perf/` (2 k6 scripts; saved runs in `perf/results/`) | `k6 run perf/k6-read.js` (see `perf/README.md`) | read and write latency under concurrency on the live deployment: p95 174 ms at 10 users, 0 % errors; cold start p95 3.6 s (`docs/PERFORMANCE.md`) |
 
 End-to-end tests need a **freshly seeded** system running (backend on :5000, `npm run dev` on :5173). They run on Chrome,
 Firefox and Edge (NFR6). `npx playwright install` downloads Chromium and Firefox; the Edge project needs Microsoft Edge
 installed (`npx playwright install msedge`). Use `npx playwright test --project=chromium --project=firefox` to skip Edge, or `--project=chromium` for one browser. Tests that create data use unique
 titles, so they can be repeated. CI (`.github/workflows/ci.yml`) runs the backend and front-end tests and the build on every push.
+
+Performance tests use [k6](https://k6.io) and run against a deployed (or local) API: `k6 run perf/k6-read.js` (smoke, 1 user),
+`k6 run -e SCENARIO=load perf/k6-read.js` (10 users) and `k6 run perf/k6-write.js` (create + delete a task). k6 is a single
+binary, not an npm dependency — install it with `winget install k6.k6`. Results are in `perf/results/` and written up in
+`docs/PERFORMANCE.md`.
 
 ### Traceability: user story → requirement → tests
 
