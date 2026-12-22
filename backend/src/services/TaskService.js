@@ -79,7 +79,7 @@ class TaskService {
       createdAt: this.clock.now(),
     });
 
-    await this.eventBus.publish(TASK_EVENTS.ASSIGNED, { task });
+    await this.eventBus.publish(TASK_EVENTS.ASSIGNED, { task, actor: manager });
     return task;
   }
 
@@ -130,7 +130,7 @@ class TaskService {
 
     const updated = await this.taskRepository.update(task.id, changes);
     if (updated.assigneeId !== task.assigneeId) {
-      await this.eventBus.publish(TASK_EVENTS.ASSIGNED, { task: updated });
+      await this.eventBus.publish(TASK_EVENTS.ASSIGNED, { task: updated, actor: manager });
     }
     return updated;
   }

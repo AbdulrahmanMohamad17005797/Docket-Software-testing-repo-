@@ -4,6 +4,7 @@ const { CommentService } = require('./services/CommentService');
 const { NotificationService } = require('./services/NotificationService');
 const { RecurrenceService } = require('./services/RecurrenceService');
 const { ReportService } = require('./services/ReportService');
+const { ActivityService } = require('./services/ActivityService');
 const { TaskEventBus } = require('./services/TaskEventBus');
 const { createPasswordHasher } = require('./security/passwordHasher');
 const { createTokenService } = require('./security/tokenService');
@@ -22,7 +23,9 @@ const systemClock = { now: () => new Date() };
  */
 function buildContainer(options) {
   const { repositories, jwtSecret, clock = systemClock, passwordHasher = createPasswordHasher() } = options;
-  const { userRepository, projectRepository, taskRepository, commentRepository, notificationRepository } = repositories;
+  const {
+    userRepository, projectRepository, taskRepository, commentRepository, notificationRepository, activityRepository,
+  } = repositories;
 
   const tokenService = createTokenService({ secret: jwtSecret });
   const eventBus = new TaskEventBus();
@@ -34,10 +37,12 @@ function buildContainer(options) {
     notificationService: new NotificationService({ notificationRepository, clock }),
     recurrenceService: new RecurrenceService({ taskRepository, eventBus, clock }),
     reportService: new ReportService({ taskRepository, projectRepository, clock }),
+    activityService: new ActivityService({ activityRepository, taskRepository, projectRepository, clock }),
   };
 
-  // Observer: notifications react to task events.
+  // Observers: notifications and the activity timeline react to task events.
   services.notificationService.subscribeTo(eventBus);
+  services.activityService.subscribeTo(eventBus);
 
   return { services, tokenService, repositories, passwordHasher, eventBus };
 }

@@ -8,6 +8,7 @@ const taskRoutes = require('./routes/task.routes');
 const commentRoutes = require('./routes/comment.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const reportRoutes = require('./routes/report.routes');
+const activityRoutes = require('./routes/activity.routes');
 
 /**
  * API layer (Figure 1): builds the Express app.
@@ -38,6 +39,7 @@ function createApp({ services, tokenService, staticDir, apiReady, cronHandler })
   app.use('/api', commentRoutes(services));
   app.use('/api', notificationRoutes(services));
   app.use('/api', reportRoutes(services));
+  app.use('/api', activityRoutes(services));
 
   if (staticDir) {
     app.use(express.static(staticDir));

@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { User, Project, Task, Comment, Notification } = require('./models');
+const { User, Project, Task, Comment, Notification, Activity } = require('./models');
 
 /*
  * REPOSITORY pattern (data access layer, Figure 1).
@@ -71,9 +71,16 @@ class MongoNotificationRepository {
   }
 }
 
+class MongoActivityRepository {
+  async create(data) { return toEntity((await Activity.create(data)).toObject()); }
+  async findByTask(taskId) {
+    return toEntities(await Activity.find({ taskId }).sort({ createdAt: 1, _id: 1 }).lean());
+  }
+}
+
 /**
  * requires: a MongoDB connection is open (Database.getInstance().connect)
- * effects:  returns the five repositories the services need
+ * effects:  returns the repositories the services need
  * modifies: nothing
  */
 function createMongoRepositories() {
@@ -83,6 +90,7 @@ function createMongoRepositories() {
     taskRepository: new MongoTaskRepository(),
     commentRepository: new MongoCommentRepository(),
     notificationRepository: new MongoNotificationRepository(),
+    activityRepository: new MongoActivityRepository(),
   };
 }
 

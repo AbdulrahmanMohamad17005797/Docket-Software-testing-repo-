@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const {
-  ROLES, STATUS, PRIORITIES, DEFAULT_PRIORITY, RECURRENCES, NO_RECURRENCE, NOTIFICATION_TYPES,
+  ROLES, STATUS, PRIORITIES, DEFAULT_PRIORITY, RECURRENCES, NO_RECURRENCE, NOTIFICATION_TYPES, ACTIVITY_TYPES,
 } = require('../../domain/constants');
 
 const { Schema } = mongoose;
@@ -60,4 +60,15 @@ const Notification = define('Notification', new Schema({
   createdAt: { type: Date, default: Date.now },
 }));
 
-module.exports = { User, Project, Task, Comment, Notification };
+// NFR3: the taskId index keeps "load the history of one task" fast.
+const Activity = define('Activity', new Schema({
+  taskId: { type: String, required: true, index: true },
+  projectId: { type: String, required: true, index: true },
+  actorId: { type: String, default: null },
+  actorName: { type: String, required: true },
+  type: { type: String, enum: Object.values(ACTIVITY_TYPES), required: true },
+  summary: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+}));
+
+module.exports = { User, Project, Task, Comment, Notification, Activity };

@@ -19,4 +19,14 @@ const NOTIFICATION_TYPES = Object.freeze({
   STATUS_CHANGED: 'statusChanged',
 });
 
-module.exports = { ROLES, STATUS, PRIORITIES, DEFAULT_PRIORITY, RECURRENCES, NO_RECURRENCE, NOTIFICATION_TYPES };
+const ACTIVITY_TYPES = Object.freeze({
+  ASSIGNED: 'assigned',
+  RECURRING_CREATED: 'recurringCreated',
+  STATUS_CHANGED: 'statusChanged',
+  REOPENED: 'reopened',
+  DEPENDENCIES_CHANGED: 'dependenciesChanged',
+});
+
+module.exports = {
+  ROLES, STATUS, PRIORITIES, DEFAULT_PRIORITY, RECURRENCES, NO_RECURRENCE, NOTIFICATION_TYPES, ACTIVITY_TYPES,
+};

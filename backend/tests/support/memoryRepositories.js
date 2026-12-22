@@ -37,6 +37,7 @@ function createMemoryRepositories() {
   const tasks = createStore();
   const comments = createStore();
   const notifications = createStore();
+  const activities = createStore();
 
   return {
     userRepository: {
@@ -68,6 +69,10 @@ function createMemoryRepositories() {
       findById: async (id) => notifications.get(id),
       findByUser: async (userId) => notifications.where((n) => n.userId === userId).sort(newestFirst),
       markRead: async (id) => notifications.patch(id, { isRead: true }),
+    },
+    activityRepository: {
+      create: async (activity) => activities.insert(activity),
+      findByTask: async (taskId) => activities.where((a) => a.taskId === taskId).sort(oldestFirst),
     },
   };
 }
