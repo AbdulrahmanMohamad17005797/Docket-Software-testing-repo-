@@ -14,7 +14,7 @@ Needs Node.js 20+ and MongoDB (local, or a MongoDB Atlas connection string).
 ```bash
 npm install
 cp .env.example .env          # Windows: copy .env.example .env
-npm run seed                  # demo users, one project, three tasks (run once)
+npm run seed                  # demo users, one project, 16 realistic tasks with history (run once)
 npm start                     # API on http://localhost:5000/api
 npm test                      # all automated tests
 npm run test:coverage         # tests + coverage report (fails below 70%, NFR5)
