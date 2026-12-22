@@ -2,7 +2,7 @@ const { ROLES, STATUS } = require('../domain/constants');
 const { requireProject, findMember, assertCanAccess, assertManager } = require('../domain/projectAccess');
 const { ValidationError, ForbiddenError, NotFoundError } = require('../domain/errors');
 const { validateNewTask, validateTaskChanges } = require('../domain/taskValidation');
-const { isValidTransition } = require('../domain/statusRules');
+const { isValidTransition, isCompleted } = require('../domain/statusRules');
 const { assertValidRecurrence } = require('../domain/recurrence');
 const { TASK_EVENTS } = require('./TaskEventBus');
 
@@ -69,6 +69,7 @@ class TaskService {
       assigneeName: assignee.name,
       createdBy: manager.id,
       status: STATUS.TODO,
+      completedAt: null,
       priority: fields.priority,
       dueDate: fields.dueDate,
       recurrence: fields.recurrence,
@@ -140,8 +141,37 @@ class TaskService {
       throw new ValidationError(`A task cannot move from "${task.status}" to "${newStatus}"`);
     }
 
-    const updated = await this.taskRepository.update(task.id, { status: newStatus });
+    const updated = await this.taskRepository.update(task.id, {
+      status: newStatus,
+      completedAt: isCompleted(newStatus) ? this.clock.now() : null,
+    });
     await this.eventBus.publish(TASK_EVENTS.STATUS_CHANGED, { task: updated, actor: user, status: newStatus });
+    return updated;
+  }
+
+  /**
+   * v2 — reopen a finished task (the assignee or the project's manager).
+   * The one-way status endpoint stays one-way; this is the only way back from Done.
+   *
+   * requires: user is the logged-in user
+   * effects:  moves a Done task back to In Progress, clears completedAt,
+   *           publishes TASK_EVENTS.REOPENED, returns the updated task
+   * throws:   404 unknown task · 403 not the assignee and not the project's manager ·
+   *           400 the task is not Done
+   * modifies: the task's status and completedAt
+   */
+  async reopen(user, taskId) {
+    const task = await this.#requireTask(taskId);
+    if (task.assigneeId !== user.id) {
+      assertManager(await requireProject(this.projectRepository, task.projectId), user);
+    }
+    if (!isCompleted(task.status)) throw new ValidationError('Only a finished task can be reopened');
+
+    const updated = await this.taskRepository.update(task.id, {
+      status: STATUS.IN_PROGRESS,
+      completedAt: null,
+    });
+    await this.eventBus.publish(TASK_EVENTS.REOPENED, { task: updated, actor: user });
     return updated;
   }
 

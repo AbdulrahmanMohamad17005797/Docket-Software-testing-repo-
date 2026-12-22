@@ -18,4 +18,11 @@ const NEXT_STATUS = Object.freeze({
  */
 const isValidTransition = (from, to) => NEXT_STATUS[from] === to;
 
-module.exports = { NEXT_STATUS, isValidTransition };
+/**
+ * requires: status is a status string
+ * effects:  returns true only for Done (the single "finished" status)
+ * modifies: nothing (pure)
+ */
+const isCompleted = (status) => status === STATUS.DONE;
+
+module.exports = { NEXT_STATUS, isValidTransition, isCompleted };

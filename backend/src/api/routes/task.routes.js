@@ -30,6 +30,10 @@ module.exports = function taskRoutes({ taskService }) {
   router.patch('/tasks/:id/status', asyncHandler(async (req, res) =>
     res.json(await taskService.changeStatus(req.user, req.params.id, req.body?.status))));
 
+  // v2: reopen a finished task (assignee or manager)
+  router.post('/tasks/:id/reopen', asyncHandler(async (req, res) =>
+    res.json(await taskService.reopen(req.user, req.params.id))));
+
   // Zeyad, Phase 2 (FR5)
   router.patch('/tasks/:id/recurrence', requireManager, asyncHandler(async (req, res) =>
     res.json(await taskService.setRecurrence(req.user, req.params.id, req.body?.recurrence))));

@@ -15,6 +15,12 @@ const toEntity = (doc) => {
   return { id: String(_id), ...rest };
 };
 const toEntities = (docs) => docs.map(toEntity);
+// Tasks saved before v2 have no completedAt field; expose it as null so every task has the same shape.
+const toTask = (doc) => {
+  const task = toEntity(doc);
+  return task ? { ...task, completedAt: task.completedAt ?? null } : null;
+};
+const toTasks = (docs) => docs.map(toTask);
 const validId = (id) => mongoose.isValidObjectId(id);
 
 class MongoUserRepository {
@@ -31,19 +37,19 @@ class MongoProjectRepository {
 }
 
 class MongoTaskRepository {
-  async create(data) { return toEntity((await Task.create(data)).toObject()); }
-  async findById(id) { return validId(id) ? toEntity(await Task.findById(id).lean()) : null; }
+  async create(data) { return toTask((await Task.create(data)).toObject()); }
+  async findById(id) { return validId(id) ? toTask(await Task.findById(id).lean()) : null; }
   async findByProject(projectId) {
-    return toEntities(await Task.find({ projectId }).sort({ createdAt: 1, _id: 1 }).lean());
+    return toTasks(await Task.find({ projectId }).sort({ createdAt: 1, _id: 1 }).lean());
   }
   async update(id, changes) {
     if (!validId(id)) return null;
-    return toEntity(await Task.findByIdAndUpdate(id, changes, { new: true, runValidators: true }).lean());
+    return toTask(await Task.findByIdAndUpdate(id, changes, { new: true, runValidators: true }).lean());
   }
   async delete(id) { if (validId(id)) await Task.findByIdAndDelete(id); }
   async findDueRecurring(now) {
     const query = { recurrence: { $ne: 'none' }, nextCopyCreated: false, dueDate: { $lte: now } };
-    return toEntities(await Task.find(query).lean());
+    return toTasks(await Task.find(query).lean());
   }
 }
 

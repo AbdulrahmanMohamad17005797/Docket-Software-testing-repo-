@@ -47,7 +47,8 @@ The tests use the same wiring with in-memory repositories (`tests/support`).
 | POST | `/api/tasks` | manager | FR1 create and assign |
 | DELETE | `/api/tasks/:id` | manager | delete a task |
 | PATCH | `/api/tasks/:id` | manager | FR7 edit details / reassign (Milestone 3) |
-| PATCH | `/api/tasks/:id/status` | assignee | FR2 next status |
+| PATCH | `/api/tasks/:id/status` | assignee | FR2 next status (one way; sets `completedAt`) |
+| POST | `/api/tasks/:id/reopen` | assignee or project manager | v2 reopen a Done task (back to In Progress, clears `completedAt`) |
 | GET / POST | `/api/tasks/:id/comments` | project members | FR3 comments |
 | GET | `/api/notifications` | logged in | FR4 my notifications |
 | PATCH | `/api/notifications/:id/read` | owner | FR4 mark as read |

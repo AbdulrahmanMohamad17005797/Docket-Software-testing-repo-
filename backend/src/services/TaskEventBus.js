@@ -11,6 +11,7 @@ const TASK_EVENTS = Object.freeze({
   ASSIGNED: 'task.assigned',
   RECURRING_CREATED: 'task.recurringCreated',
   STATUS_CHANGED: 'task.statusChanged',
+  REOPENED: 'task.reopened',
 });
 
 class TaskEventBus {

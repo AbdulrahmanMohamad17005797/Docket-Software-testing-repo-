@@ -1,5 +1,5 @@
 const { STATUS } = require('../../src/domain/constants');
-const { NEXT_STATUS, isValidTransition } = require('../../src/domain/statusRules');
+const { NEXT_STATUS, isValidTransition, isCompleted } = require('../../src/domain/statusRules');
 
 // Hassan, Phase 2 — FR2 rule table.
 describe('US2 / FR2 rule - isValidTransition (pure, declarative)', () => {
@@ -16,5 +16,17 @@ describe('US2 / FR2 rule - isValidTransition (pure, declarative)', () => {
 
   test('the rule table is immutable', () => {
     expect(Object.isFrozen(NEXT_STATUS)).toBe(true);
+  });
+});
+
+// v2 — completion predicate shared by the status flow, reopen and reporting.
+describe('v2 - isCompleted', () => {
+  test.each([
+    [STATUS.TODO, false],
+    [STATUS.IN_PROGRESS, false],
+    [STATUS.DONE, true],
+    ['Finished', false],
+  ])('isCompleted(%s) is %s', (status, expected) => {
+    expect(isCompleted(status)).toBe(expected);
   });
 });
