@@ -6,8 +6,8 @@ import { alice, manager } from '../test/fixtures';
 
 const setup = (user, props = {}) => {
   const handlers = { onView: vi.fn(), onLogout: vi.fn() };
-  render(<Masthead user={user} view="docket" unread={0} {...handlers} {...props} />);
-  return handlers;
+  const { unmount } = render(<Masthead user={user} view="docket" unread={0} {...handlers} {...props} />);
+  return { ...handlers, unmount };
 };
 
 describe('NFR1 in the UI - navigation by role', () => {
@@ -40,5 +40,15 @@ describe('navigation', () => {
     expect(screen.getByText('Alice Member')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
     expect(onLogout).toHaveBeenCalled();
+  });
+
+  test('v2: the manager can open the share dialog; a member is not offered it', async () => {
+    const onShare = vi.fn();
+    const { unmount } = setup(manager, { onShare });
+    await userEvent.click(screen.getByRole('button', { name: 'Share project' }));
+    expect(onShare).toHaveBeenCalled();
+    unmount();
+    setup(alice, { onShare });
+    expect(screen.queryByRole('button', { name: 'Share project' })).not.toBeInTheDocument();
   });
 });

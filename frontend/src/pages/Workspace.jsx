@@ -12,6 +12,7 @@ import InboxView from '../components/InboxView';
 import Masthead from '../components/Masthead';
 import QuickAdd from '../components/QuickAdd';
 import ReportView from '../components/ReportView';
+import ShareDialog from '../components/ShareDialog';
 import TaskSheet from '../components/TaskSheet';
 import WorkloadView from '../components/WorkloadView';
 import EmptyState from '../components/ui/EmptyState';
@@ -42,6 +43,7 @@ export default function Workspace() {
   const [selectedId, setSelectedId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [doneOpen, setDoneOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [actionError, setActionError] = useState('');
   const [announcement, setAnnouncement] = useState('');
 
@@ -135,7 +137,7 @@ export default function Workspace() {
   return (
     <div className="app">
       <a className="skip" href="#main">Skip to content</a>
-      <Masthead user={user} view={view} onView={setView} unread={notifications.unread} onLogout={logout} />
+      <Masthead user={user} view={view} onView={setView} unread={notifications.unread} onLogout={logout} onShare={isManager && project ? () => setShareOpen(true) : undefined} />
 
       <div className="page">
         <div className={`workspace${selectedTask ? ' workspace--sheet' : ''}`}>
@@ -214,6 +216,10 @@ export default function Workspace() {
           )}
         </div>
       </div>
+
+      {shareOpen && project && (
+        <ShareDialog project={project} onClose={() => setShareOpen(false)} onAnnounce={setAnnouncement} />
+      )}
 
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
     </div>
