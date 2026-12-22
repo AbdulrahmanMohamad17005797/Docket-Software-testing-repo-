@@ -91,6 +91,17 @@ export function summarize(tasks, now = new Date()) {
   };
 }
 
+/** v2 — the unfinished blockers of a task (same rule as the backend's hard block). */
+export function blockingTasks(task, tasks) {
+  const ids = task.blockedBy ?? [];
+  if (!ids.length) return [];
+  const byId = new Map(tasks.map((item) => [item.id, item]));
+  return ids.map((id) => byId.get(id)).filter((item) => item && item.status !== 'Done');
+}
+
+/** v2 — can this task move forward right now? (the backend still enforces it) */
+export const isBlocked = (task, tasks) => blockingTasks(task, tasks).length > 0;
+
 /** Who is carrying what: derived from the loaded tasks, so it always agrees with the board. */
 export function workloadByPerson(tasks, now = new Date()) {
   const people = new Map();

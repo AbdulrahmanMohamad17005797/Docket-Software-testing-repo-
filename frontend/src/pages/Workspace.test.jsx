@@ -11,6 +11,8 @@ vi.mock('../api/client', async (importOriginal) => ({
   api: {
     listProjects: vi.fn(), listTasks: vi.fn(), changeStatus: vi.fn(), createTask: vi.fn(), listNotifications: vi.fn(),
     markNotificationRead: vi.fn(), report: vi.fn(), listComments: vi.fn(), addComment: vi.fn(), setRecurrence: vi.fn(), deleteTask: vi.fn(),
+    listActivity: vi.fn(), setDependencies: vi.fn(), reopenTask: vi.fn(), workload: vi.fn(), updateTask: vi.fn(),
+    createShare: vi.fn(), listShares: vi.fn(), revokeShare: vi.fn(),
   },
 }));
 
@@ -26,6 +28,9 @@ beforeEach(() => {
   api.listTasks.mockResolvedValue([aliceTask, bobTask]);
   api.listNotifications.mockResolvedValue([]);
   api.listComments.mockResolvedValue([]);
+  api.listActivity.mockResolvedValue([]);
+  api.listShares.mockResolvedValue([]);
+  api.workload.mockResolvedValue({ projectId: 'p1', members: [], totals: { open: 0, late: 0, done: 0, dueSoon: 0 } });
 });
 
 describe('NFR1 in the UI - what each role sees', () => {

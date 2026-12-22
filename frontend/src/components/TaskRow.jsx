@@ -1,5 +1,6 @@
 import { dueLabel } from '../domain/dates';
 import { RECURRENCE, STAGE } from '../domain/stages';
+import { blockingTasks } from '../domain/taskView';
 import Icon from './ui/Icon';
 import Person from './ui/Person';
 import PriorityMark from './ui/PriorityMark';
@@ -8,10 +9,13 @@ import StageGlyph from './ui/StageGlyph';
 const repeatText = (recurrence) => `Repeats ${recurrence === 'daily' ? 'daily' : 'weekly'}`;
 
 /** One task on the docket. The stage glyph shows where it is; the button (only for its assignee) moves it one step. */
-export default function TaskRow({ task, user, selected, busy, onOpen, onAdvance }) {
+export default function TaskRow({ task, user, tasks = [], selected, busy, onOpen, onAdvance }) {
   const stage = STAGE[task.status];
   const due = dueLabel(task);
   const canAdvance = task.assigneeId === user.id && Boolean(stage.next);
+  const blockers = blockingTasks(task, tasks);
+  const blockedCount = tasks.length ? blockers.length : (task.blockedBy ?? []).length;
+  const isBlocked = blockedCount > 0 && task.status !== 'Done';
 
   return (
     <li className={`row${selected ? ' row--selected' : ''}${task.status === 'Done' ? ' row--done' : ''}`} data-testid="task-row" data-task-id={task.id}>
@@ -23,6 +27,11 @@ export default function TaskRow({ task, user, selected, busy, onOpen, onAdvance 
           <PriorityMark priority={task.priority} />
           {task.recurrence !== 'none' && (
             <span className="priority"><Icon name="repeat" size={14} /><span>{repeatText(task.recurrence)}</span></span>
+          )}
+          {isBlocked && (
+            <span className="badge badge--blocked" title={blockers.map((item) => item.title).join(', ') || undefined}>
+              <Icon name="link" size={12} />Blocked by {blockedCount}
+            </span>
           )}
           <span className={`row__stagetext row__stagetext--${stage.slug}`}>{stage.label}</span>
         </span>

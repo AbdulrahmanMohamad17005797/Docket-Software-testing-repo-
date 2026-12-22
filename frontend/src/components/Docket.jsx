@@ -6,7 +6,7 @@ import TaskRow from './TaskRow';
 
 /** The default view: tasks grouped by urgency, so "what is late and what is next" is answered before anything else. */
 export default function Docket({
-  groups, loading, error, onRetry, totalCount, shownCount, user, isManager,
+  groups, tasks = [], loading, error, onRetry, totalCount, shownCount, user, isManager,
   selectedId, busyId, doneOpen, onToggleDone, onOpen, onAdvance, onClearFilters, onAddFirst,
 }) {
   if (error && totalCount === 0) return <InlineMessage onRetry={onRetry}>{error}</InlineMessage>;
@@ -58,7 +58,7 @@ export default function Docket({
             {open && (
               <ul className="rows">
                 {group.tasks.map((task) => (
-                  <TaskRow key={task.id} task={task} user={user} selected={task.id === selectedId} busy={busyId === task.id} onOpen={onOpen} onAdvance={onAdvance} />
+                  <TaskRow key={task.id} task={task} tasks={tasks} user={user} selected={task.id === selectedId} busy={busyId === task.id} onOpen={onOpen} onAdvance={onAdvance} />
                 ))}
               </ul>
             )}

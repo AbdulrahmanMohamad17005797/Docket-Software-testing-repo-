@@ -7,7 +7,10 @@ import { alice, bob, makeProject, makeTask, manager } from '../test/fixtures';
 
 vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listComments: vi.fn(), addComment: vi.fn(), setRecurrence: vi.fn(), deleteTask: vi.fn(), updateTask: vi.fn() },
+  api: {
+    listComments: vi.fn(), addComment: vi.fn(), setRecurrence: vi.fn(), deleteTask: vi.fn(), updateTask: vi.fn(),
+    listActivity: vi.fn(), setDependencies: vi.fn(), reopenTask: vi.fn(),
+  },
 }));
 
 const comments = [
@@ -15,15 +18,16 @@ const comments = [
   { id: 'c2', authorName: 'Mona Manager', text: 'Thanks', createdAt: '2026-11-05T11:00:00.000Z' },
 ];
 
-const setup = (user, task = makeTask()) => {
-  const handlers = { onClose: vi.fn(), onAdvance: vi.fn(), onChanged: vi.fn(), onDeleted: vi.fn(), onAnnounce: vi.fn() };
-  render(<TaskSheet task={task} project={makeProject()} user={user} isManager={user.role === 'manager'} busy={false} {...handlers} />);
+const setup = (user, task = makeTask(), extra = {}) => {
+  const handlers = { onClose: vi.fn(), onAdvance: vi.fn(), onChanged: vi.fn(), onDeleted: vi.fn(), onAnnounce: vi.fn(), onToast: vi.fn() };
+  render(<TaskSheet task={task} project={makeProject()} user={user} isManager={user.role === 'manager'} busy={false} tasks={[task]} {...handlers} {...extra} />);
   return handlers;
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
   api.listComments.mockResolvedValue(comments);
+  api.listActivity.mockResolvedValue([]);
 });
 
 describe('US3 / FR3 - comments', () => {
@@ -200,5 +204,59 @@ describe('US7 / FR7 - editing from the task panel', () => {
     await screen.findByText('Started');
     expect(screen.queryByRole('button', { name: 'Edit details' })).not.toBeInTheDocument();
     expect(screen.getByText('Finished tasks cannot be edited.')).toBeInTheDocument();
+  });
+});
+
+describe('v2 - activity, dependencies and reopening', () => {
+  const other = makeTask({ id: 't2', title: 'Design first', status: 'In Progress' });
+
+  test('shows the task history from the activity endpoint', async () => {
+    api.listActivity.mockResolvedValue([
+      { id: 'a1', type: 'assigned', summary: 'Mona Manager assigned "Write docs" to Alice Member', createdAt: '2026-11-05T09:00:00.000Z' },
+    ]);
+    setup(alice);
+    expect(await screen.findByText(/assigned "Write docs"/)).toBeInTheDocument();
+    expect(api.listActivity).toHaveBeenCalledWith('t1');
+  });
+
+  test('shows blockers by name and lets the manager edit them', async () => {
+    const task = makeTask({ blockedBy: ['t2'] });
+    api.setDependencies.mockResolvedValue({ ...task, blockedBy: ['t2', 't3'] });
+    const extra = { tasks: [task, other, makeTask({ id: 't3', title: 'Copy ready', status: 'Done' })] };
+    const { onChanged, onAnnounce, onToast } = setup(manager, task, extra);
+    expect(await screen.findByText(/Blocked by Design first/)).toBeInTheDocument();
+    expect(screen.getByText('Design first')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit dependencies' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /Copy ready/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save dependencies' }));
+    expect(api.setDependencies).toHaveBeenCalledWith('t1', ['t2', 't3']);
+    expect(onChanged).toHaveBeenCalled();
+    expect(onAnnounce).toHaveBeenCalledWith('Dependencies updated for “Write docs”');
+    expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ message: 'Dependencies updated for “Write docs”', undoLabel: 'Undo' }));
+  });
+
+  test('a member sees blockers as read-only text', async () => {
+    const task = makeTask({ blockedBy: ['t2'] });
+    setup(alice, task, { tasks: [task, other] });
+    await screen.findByText(/Blocked by Design first/);
+    expect(screen.queryByRole('button', { name: 'Edit dependencies' })).not.toBeInTheDocument();
+    expect(screen.getByText('Only the project manager can change blockers.')).toBeInTheDocument();
+  });
+
+  test('an assignee can reopen a finished task', async () => {
+    const done = makeTask({ status: 'Done' });
+    api.reopenTask.mockResolvedValue({ ...done, status: 'In Progress' });
+    const { onChanged, onAnnounce } = setup(alice, done);
+    await screen.findByText('Started');
+    await userEvent.click(screen.getByRole('button', { name: 'Reopen task' }));
+    expect(api.reopenTask).toHaveBeenCalledWith('t1');
+    expect(onChanged).toHaveBeenCalled();
+    expect(onAnnounce).toHaveBeenCalledWith('Reopened “Write docs”');
+  });
+
+  test('a member who is not the assignee cannot reopen a finished task', async () => {
+    setup(bob, makeTask({ status: 'Done' }));
+    await screen.findByText('Started');
+    expect(screen.queryByRole('button', { name: 'Reopen task' })).not.toBeInTheDocument();
   });
 });

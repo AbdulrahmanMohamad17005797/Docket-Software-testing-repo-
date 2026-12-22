@@ -79,4 +79,28 @@ describe('API facade', () => {
     await expect(api.login({})).rejects.toMatchObject({ message: 'Wrong email or password' });
     expect(handler).not.toHaveBeenCalled();
   });
+
+  test('v2 methods call the documented endpoints', async () => {
+    fetchMock.mockResolvedValue(reply(200, {}));
+    await api.reopenTask('t1');
+    await api.setDependencies('t1', ['t0']);
+    await api.listActivity('t1');
+    await api.workload('p1');
+    await api.createShare('p1');
+    await api.listShares('p1');
+    await api.revokeShare('s1');
+    await api.sharedProject('tok/en');
+
+    const calls = fetchMock.mock.calls.map(([url, options]) => `${options.method} ${url}${options.body ? ` ${options.body}` : ''}`);
+    expect(calls).toEqual([
+      'POST /api/tasks/t1/reopen',
+      'PUT /api/tasks/t1/dependencies {"blockedBy":["t0"]}',
+      'GET /api/tasks/t1/activity',
+      'GET /api/projects/p1/workload',
+      'POST /api/projects/p1/shares',
+      'GET /api/projects/p1/shares',
+      'DELETE /api/shares/s1',
+      'GET /api/share/tok%2Fen',
+    ]);
+  });
 });

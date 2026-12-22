@@ -183,7 +183,7 @@ export default function Workspace() {
 
                 {view === 'docket' && (
                   <Docket
-                    groups={groups} loading={tasksState.loading} error={tasksState.error} onRetry={() => tasksState.reload()}
+                    groups={groups} tasks={tasks} loading={tasksState.loading} error={tasksState.error} onRetry={() => tasksState.reload()}
                     totalCount={tasks.length} shownCount={filtered.length} user={user} isManager={isManager}
                     selectedId={selectedId} busyId={busyId} doneOpen={doneOpen} onToggleDone={() => setDoneOpen((open) => !open)}
                     onOpen={openTask} onAdvance={advance} onClearFilters={clearFilters} onAddFirst={() => titleRef.current?.focus()}
@@ -206,7 +206,7 @@ export default function Workspace() {
           {selectedTask && (
             <TaskSheet
               key={selectedTask.id} task={selectedTask} project={project} user={user} isManager={isManager} busy={busyId === selectedTask.id}
-              onClose={closeTask} onAdvance={advance} onChanged={() => tasksState.reload({ silent: true })} onDeleted={deleted}
+              tasks={tasks} onClose={closeTask} onAdvance={advance} onChanged={() => tasksState.reload({ silent: true })} onDeleted={deleted}
               onAnnounce={setAnnouncement}
             />
           )}

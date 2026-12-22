@@ -20,6 +20,8 @@ export const makeTask = (overrides = {}) => ({
   assigneeName: alice.name,
   projectId: 'p1',
   createdBy: manager.id,
+  completedAt: null,
+  blockedBy: [],
   ...overrides,
 });
 

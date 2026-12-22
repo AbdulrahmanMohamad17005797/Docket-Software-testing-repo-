@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { activeFilterCount, applyFilters, byUrgency, groupTasks, initialFilters, summarize, workloadByPerson } from './taskView';
+import { activeFilterCount, applyFilters, blockingTasks, byUrgency, groupTasks, initialFilters, isBlocked, summarize, workloadByPerson } from './taskView';
 import { alice, bob, daysFromNow, makeTask, manager } from '../test/fixtures';
 
 const tasks = [
@@ -88,5 +88,23 @@ describe('summaries', () => {
     expect(bobRow).toMatchObject({ todo: 1, doing: 1, done: 0, open: 2, late: 0 });
     expect(rows.find((r) => r.assigneeId === alice.id)).toMatchObject({ todo: 3, done: 1, late: 1 });
     expect(rows.reduce((sum, r) => sum + r.todo + r.doing + r.done, 0)).toBe(tasks.length);
+  });
+});
+
+describe('v2 - dependencies on the client', () => {
+  const blocker = { id: 'b1', title: 'Before', status: 'In Progress' };
+  const finished = { id: 'b2', title: 'Already done', status: 'Done' };
+
+  test('blockingTasks only lists existing, unfinished blockers', () => {
+    const task = { id: 't1', blockedBy: ['b1', 'b2', 'missing'] };
+    expect(blockingTasks(task, [task, blocker, finished]).map((t) => t.id)).toEqual(['b1']);
+    expect(blockingTasks({ id: 't1', blockedBy: [] }, [])).toEqual([]);
+    expect(blockingTasks({ id: 't1' }, [])).toEqual([]);
+  });
+
+  test('isBlocked is true only while an unfinished blocker remains', () => {
+    expect(isBlocked({ id: 't1', blockedBy: ['b1'] }, [blocker])).toBe(true);
+    expect(isBlocked({ id: 't1', blockedBy: ['b2'] }, [finished])).toBe(false);
+    expect(isBlocked({ id: 't1', blockedBy: ['missing'] }, [])).toBe(false);
   });
 });
