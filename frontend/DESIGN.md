@@ -39,6 +39,22 @@ stages, and only its assignee moves it forward.**
 | Type | Newsreader (display) + IBM Plex Sans (UI) | tabular numerals for dates and counts |
 | Radius | 3 px controls, 6 px sheets and dialogs | no pills, no shadows except layers (sheet, dialog) |
 
+## Design-system v2 refinements
+The editorial-ledger direction is kept; v2 sharpens the craft rather than rebooting:
+- **Paper with depth** — a fixed, barely-there warm grain on `body` plus a translucent, blurred masthead so content
+  scrolls beneath the rule.
+- **Type scale** — added `--t-2xs`, `--t-3xl`, `--tracking-caps` and a clamp-sized display page title; task titles
+  use Newsreader on the docket and board so the list reads like a printed register.
+- **Editorial labels** — every small heading/label uses the same tracked uppercase `.eyebrow` treatment; facts and
+  ledger headers share it.
+- **Tactile controls** — inputs have an inset hairline and soft focus halo; buttons lift by one pixel, press down on
+  activation, and keep a visible focus ring. Primary action stays typewriter black.
+- **Ruled surfaces** — login intro has a faint rule line every 2.6 rem, the summary uses middle-dot separators, and
+  sheets/dialogs use the new `--lift-sm` / `--lift` layers.
+- **Shared badges** — `.badge` plus late/done/doing/blocked variants for the v2 features (dependencies, activity,
+  workload, share links).
+- **Motion tokens** — `--dur-fast`, `--dur`, `--dur-slow`; all still collapse under `prefers-reduced-motion`.
+
 ## Information architecture
 `Docket` (grouped list) · `Board` (three stage lanes) · `Inbox` (notifications) · `Report` (managers only).
 Project, filters, view and the open task live in one place, so opening or closing a task never resets the user's context.

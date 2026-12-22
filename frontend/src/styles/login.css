@@ -1,26 +1,37 @@
 .login { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-.login__intro { padding: var(--s-7) var(--s-7) var(--s-6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); border-right: 1px solid var(--rule-strong); }
-.login__statement { font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 400; line-height: 1.04; letter-spacing: -0.025em; max-width: 16ch; text-wrap: balance; }
+.login__intro {
+  position: relative; overflow: hidden;
+  padding: var(--s-7) var(--s-7) var(--s-6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7);
+  border-right: 1px solid var(--rule-strong);
+  background-image: repeating-linear-gradient(180deg, transparent 0 2.55rem, var(--rule-soft) 2.55rem 2.6rem);
+  background-position: 0 2.25rem;
+}
+.login__intro > * { position: relative; }
+.login__statement { font-family: var(--font-display); font-size: clamp(2.5rem, 5.4vw, 4.25rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; max-width: 13ch; text-wrap: balance; }
 .login__statement em { font-style: italic; white-space: nowrap; }
-.login__lede { margin-top: var(--s-4); max-width: 34rem; color: var(--ink-2); font-size: var(--t-md); }
+.login__lede { margin-top: var(--s-5); max-width: 34rem; color: var(--ink-2); font-size: var(--t-md); }
 .rail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); margin-top: var(--s-6); }
 .rail__step { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; font-size: var(--t-sm); }
 .rail__line { width: 2.5rem; height: 1px; background: var(--rule-strong); }
 .login__foot { font-size: var(--t-xs); color: var(--ink-3); }
 
-.login__panel { display: grid; place-items: center; padding: var(--s-6); background: var(--sheet); }
-.login__form { width: min(24rem, 100%); display: grid; gap: var(--s-4); }
-.login__form h2 { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 500; letter-spacing: -0.015em; }
-.demo { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.login__panel { display: grid; place-items: center; padding: var(--s-6) var(--s-5); background: rgb(251 249 243 / 0.55); }
+.login__form {
+  width: min(23rem, 100%); display: grid; gap: var(--s-4);
+  padding: var(--s-6); background: var(--sheet);
+  border: 1px solid var(--rule-strong); border-radius: var(--r-2);
+  box-shadow: var(--lift-sm);
+}
+.login__form h2 { font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
+.login__form > .btn { margin-top: var(--s-1); }
+.demo { border-top: 1px solid var(--rule); padding-top: var(--s-3); display: grid; gap: var(--s-2); }
 .demo__label { font-size: var(--t-xs); color: var(--ink-3); }
 .demo__row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
 @media (max-width: 860px) {
   .login { grid-template-columns: 1fr; }
-  .login__intro { padding: var(--s-5) var(--s-4); gap: var(--s-5); border-right: 0; border-bottom: 1px solid var(--rule-strong); }
-  .login__statement { font-size: 2.25rem; }
-  .rail { margin-top: var(--s-4); gap: var(--s-2) var(--s-4); }
-  .rail__line { display: none; }
-  .login__foot { display: none; }
-  .login__panel { padding: var(--s-5) var(--s-4); place-items: start center; }
+  .login__intro { border-right: 0; border-bottom: 1px solid var(--rule-strong); padding: var(--s-6) var(--s-5) var(--s-5); gap: var(--s-5); }
+  .login__statement { font-size: clamp(2.25rem, 9vw, 3.25rem); }
+  .login__panel { padding: var(--s-5) var(--s-4) var(--s-7); }
+  .login__form { padding: var(--s-5); }
 }

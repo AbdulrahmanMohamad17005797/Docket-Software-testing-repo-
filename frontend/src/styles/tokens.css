@@ -1,44 +1,56 @@
-/* Docket design tokens. One light theme, deliberately (no half-dark mode). */
+/* Docket design tokens v2 — editorial ledger, one light theme, deliberately (no half-dark mode). */
 :root {
   color-scheme: light;
 
   /* Surfaces */
   --paper: #f2eee4;
+  --paper-deep: #ebe6d8;
   --sheet: #fbf9f3;
   --sunk: #e8e2d3;
+  --sunk-2: #ded6c4;
 
   /* Ink */
   --ink: #1d1b17;
   --ink-2: #4a453a;
   --ink-3: #625c4d;
+  --ink-4: #857d6b;
 
   /* Rules */
+  --rule-soft: #e4ded0;
   --rule: #d6cfbf;
   --rule-strong: #8c8370;
 
   /* Action and focus */
   --action: #1d1b17;
+  --action-hover: #000;
   --action-text: #fbf9f3;
   --focus: #1f4fd1;
+  --focus-soft: rgb(31 79 209 / 0.16);
 
   /* Stage colours (always paired with a glyph and a word) */
   --todo: #4a453a;
   --doing: #8a5200;
+  --doing-tint: #f7edcf;
   --done: #2a6339;
+  --done-tint: #e4efe3;
 
   /* Lateness / danger */
   --late: #ae2e16;
+  --late-strong: #8f2410;
   --late-tint: #f6e2db;
 
   /* Type */
   --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --t-2xs: 0.6875rem;
   --t-xs: 0.8125rem;
   --t-sm: 0.875rem;
   --t-md: 1rem;
   --t-lg: 1.25rem;
   --t-xl: 1.75rem;
   --t-2xl: 2.75rem;
+  --t-3xl: 3.75rem;
+  --tracking-caps: 0.075em;
 
   /* Spacing (4 px base) */
   --s-1: 0.25rem;
@@ -48,21 +60,26 @@
   --s-5: 1.5rem;
   --s-6: 2rem;
   --s-7: 3rem;
+  --s-8: 4rem;
 
   /* Shape */
   --r-1: 3px;
   --r-2: 6px;
+  --r-3: 10px;
 
   /* Layers: the only place shadows are used */
-  --lift: 0 10px 30px rgb(29 27 23 / 0.16), 0 1px 3px rgb(29 27 23 / 0.12);
+  --lift-sm: 0 1px 2px rgb(29 27 23 / 0.08), 0 4px 12px rgb(29 27 23 / 0.06);
+  --lift: 0 18px 44px rgb(29 27 23 / 0.18), 0 2px 5px rgb(29 27 23 / 0.10);
 
   /* Motion */
-  --dur: 140ms;
+  --dur-fast: 90ms;
+  --dur: 150ms;
+  --dur-slow: 260ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Layout */
   --masthead-h: 3.5rem;
   --nav-h: 3.5rem;
-  --sheet-w: 27rem;
+  --sheet-w: 28rem;
   --page-max: 78rem;
 }

@@ -1,18 +1,18 @@
 /* ---------- Task sheet contents ---------- */
-.sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-3); border-bottom: 1px solid var(--rule); }
+.sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-3); border-bottom: 1px solid var(--rule); background: linear-gradient(180deg, rgb(255 255 255 / 0.55), transparent); }
 .sheet__stage { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); margin-bottom: var(--s-1); }
 .sheet__title { font-family: var(--font-display); font-size: var(--t-xl); font-weight: 500; letter-spacing: -0.015em; line-height: 1.15; overflow-wrap: anywhere; }
 .sheet__title:focus { outline: none; }
 .sheet__title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .sheet__section { padding: var(--s-4); border-bottom: 1px solid var(--rule); display: grid; gap: var(--s-3); }
 .sheet__section:last-child { border-bottom: 0; }
-.sheet__h { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.sheet__h { font-size: var(--t-2xs); font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .sheet__desc { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .sheet__advance { display: grid; gap: var(--s-1); }
 .sheet__hint { font-size: var(--t-xs); color: var(--ink-3); }
 
 .facts { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-2) var(--s-3); font-size: var(--t-sm); align-items: center; }
-.facts dt { color: var(--ink-3); font-size: var(--t-xs); font-weight: 600; }
+.facts dt { color: var(--ink-3); font-size: var(--t-2xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .facts dd { min-width: 0; }
 
 .comments { display: grid; }
@@ -28,13 +28,14 @@
 
 /* ---------- Inbox ---------- */
 .inbox { border-top: 1px solid var(--ink); }
-.note { display: grid; grid-template-columns: 0.75rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-1); border-bottom: 1px solid var(--rule); }
+.note { display: grid; grid-template-columns: 0.75rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-1); border-bottom: 1px solid var(--rule); transition: background var(--dur) var(--ease); }
+.note:hover { background: rgb(232 226 211 / 0.45); }
 .note__dot { width: 0.5rem; height: 0.5rem; margin-top: 0.5rem; border-radius: 50%; background: var(--ink); }
 .note--read .note__dot { background: transparent; border: 1px solid var(--rule-strong); }
 .note__msg { font-weight: 600; overflow-wrap: anywhere; }
 .note--read .note__msg { font-weight: 400; color: var(--ink-2); }
 .note__meta { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); font-size: var(--t-xs); color: var(--ink-3); }
-.note__new { color: var(--ink); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.note__new { color: var(--ink); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 @media (max-width: 720px) { .note { grid-template-columns: 0.75rem minmax(0, 1fr); } .note .btn { grid-column: 2; justify-self: start; } }
 
 /* ---------- Report (a ledger, not stat cards) ---------- */
@@ -46,24 +47,26 @@
 .ledger .num { text-align: right; font-weight: 600; width: 4rem; padding-right: var(--s-3); }
 .ledger .barcell { width: 40%; }
 .ledger__stage { display: inline-flex; align-items: center; gap: var(--s-2); }
-.bar { display: block; height: 6px; background: var(--sunk); border-radius: 0; }
-.bar__fill { display: block; height: 100%; background: var(--ink-2); transition: width 240ms var(--ease); }
+.bar { display: block; height: 6px; background: var(--sunk); border-radius: 0; overflow: hidden; }
+.bar__fill { display: block; height: 100%; background: var(--ink-2); transition: width var(--dur-slow) var(--ease); }
+.bar__fill--todo { background: var(--todo); }
 .bar__fill--doing { background: var(--doing); }
 .bar__fill--done { background: var(--done); }
 .ledger tfoot th, .ledger tfoot td { border-top: 3px double var(--ink); border-bottom: 0; font-weight: 600; }
-.ledger thead th { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--rule); padding-block: var(--s-2); }
+.ledger thead th { font-size: var(--t-2xs); font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--rule); padding-block: var(--s-2); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .ledger .late { color: var(--late); font-weight: 600; }
 .report__section h2 { font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; padding-bottom: var(--s-2); border-bottom: 1px solid var(--ink); display: flex; gap: var(--s-3); align-items: baseline; }
 .report__section h2 .group__count { font-family: var(--font-ui); }
 .overdue-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); align-items: center; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
 .overdue-row__title { text-align: left; background: none; border: 0; padding: 0; font-weight: 500; overflow-wrap: anywhere; }
+.overdue-row__title:hover { text-decoration: underline; text-underline-offset: 3px; }
 .overdue-row__meta { font-size: var(--t-xs); color: var(--ink-2); }
 .overdue-row__late { color: var(--late); font-weight: 600; font-size: var(--t-sm); display: inline-flex; align-items: center; gap: var(--s-1); }
 @media (max-width: 720px) { .ledger .barcell { display: none; } }
 
 /* ---------- Dialog ---------- */
 .dialog { width: min(26rem, calc(100vw - 2rem)); padding: var(--s-5); background: var(--sheet); color: var(--ink); border: 1px solid var(--ink); border-radius: var(--r-2); box-shadow: var(--lift); }
-.dialog::backdrop { background: rgb(29 27 23 / 0.45); }
+.dialog::backdrop { background: rgb(29 27 23 / 0.45); backdrop-filter: blur(2px); }
 .dialog[open] { animation: sheet-in var(--dur) var(--ease); }
 .dialog__title { font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; margin-bottom: var(--s-2); }
 .dialog__body { color: var(--ink-2); margin-bottom: var(--s-4); overflow-wrap: anywhere; }
