@@ -1,11 +1,13 @@
-# Task and Project Management System — Backend (Milestone 2, used unchanged in Milestone 3)
+# Task and Project Management System — Backend (Milestone 2, extended additively in v2)
 
 Software Construction and Testing, Winter 2026 · Dr. Ahmed Maghawry · TA: Nadeen Serag
 Team: Kirolous Bassem · Hassan Azzazy · Abdulrahman Hosny · Mahmoud Mohamed Sayed · Zeyad Mahmoud · Omar Osama
 
 A layered Express + MongoDB REST API. Managers create projects' tasks and assign them; members move tasks
 through To Do → In Progress → Done, comment, and get notified; tasks can repeat daily or weekly; managers see
-a progress report. The React frontend (Milestone 3) is in `../frontend`.
+a progress report. The React frontend is in `../frontend`. Docket v2 extends the accepted Milestone 2 API with
+additive endpoints for reopen, dependencies, activity, workload and share links (see the API table below and
+`../docs/V2.md`); every earlier contract is unchanged.
 
 ## Run it
 

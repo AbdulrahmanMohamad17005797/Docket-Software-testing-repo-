@@ -1,6 +1,6 @@
 # Docket — design direction
 
-> Built from the project's own workflows. Backend contract unchanged; every control calls a real endpoint.
+> Built from the project's own workflows. Every control calls a real endpoint; the v2 backend endpoints are additive.
 
 ## Who it is for and what they decide
 - **Member** — "What do I do next, and what is already late?" They only ever move *their own* tasks one step forward.
@@ -56,7 +56,16 @@ The editorial-ledger direction is kept; v2 sharpens the craft rather than reboot
 - **Motion tokens** — `--dur-fast`, `--dur`, `--dur-slow`; all still collapse under `prefers-reduced-motion`.
 
 ## Information architecture
-`Docket` (grouped list) · `Board` (three stage lanes) · `Inbox` (notifications) · `Report` (managers only).
-Project, filters, view and the open task live in one place, so opening or closing a task never resets the user's context.
-Not built because the API does not support them: editing a task, reassigning, changing priority or due date, moving a task
-backwards, creating projects, search on the server (search and filters run on the loaded project tasks).
+`Docket` (grouped list) · `Board` (three stage lanes) · `Inbox` (notifications) · `Report` (managers only) ·
+`Workload` (managers only). Project, filters, view, the open task, command palette, toast and focus mode live in
+`Workspace`, so opening or closing a task never resets the user's context.
+- **Task panel** carries the v2 activity timeline, dependency editor for managers, reopen action and repeat undo.
+- **Command palette** (`Ctrl/⌘+K`) is the keyboard index over views, manager actions and tasks.
+- **Share** (managers) opens a modal dialog for 7-day read-only links; `/s/:token` is a public, login-free read-only page.
+- **Focus mode** (`f`) narrows the page to the Docket or Board and replaces masthead chrome with a quiet strip; `Esc`
+  leaves it after closing any open sheet.
+
+Deliberate omissions: creating projects or changing project members/settings (the API does not support them), monthly
+recurrence, a project-wide activity feed (history is per task), moving a task backwards through the ordinary stage
+action (reopening a Done task is the explicit Reopen/Undo action), and search/filters on the server (they run on the
+loaded project tasks; workload and report come from their own manager endpoints).

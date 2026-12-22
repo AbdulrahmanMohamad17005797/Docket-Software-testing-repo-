@@ -3,8 +3,9 @@
 The whole system runs as **one web service**: the Express backend answers `/api/...` and also serves the built React app,
 so there is one address and no CORS set-up. The database is a free MongoDB Atlas cluster. Total cost: free.
 
-Tested before submission: the production build served by the backend passed the full end-to-end suite (35/35 on Chromium)
-from a single address (`docs/tdd-log/14-e2e-production-mode.txt`).
+Tested before v2 delivery: the production build served by the backend passed the full end-to-end suite (**46/46** on
+Chromium; the same suite also passed 46/46 on Firefox and Edge against the Vite dev server) from a single address. The
+earlier Milestone 3 delivery passed 35/35 (`docs/tdd-log/14-e2e-production-mode.txt`).
 
 ## Live deployment on Vercel (free)
 
@@ -16,7 +17,7 @@ Vercel cannot run a long-lived `node src/server.js`, so the deployment uses the 
 |---|---|
 | `index.js` | Vercel's Express entry point; exports the same app the local server uses |
 | `backend/src/vercel-app.js` | Reuses one MongoDB connection across warm invocations; exposes `GET /api/cron/recurrence` for Vercel Cron |
-| `vercel.json` | Express framework preset, `fra1` region, daily cron at 00:05, `/` → `/index.html` |
+| `vercel.json` | Express framework preset, `fra1` region, daily cron at 00:05, `/` → `/index.html`, `/s/:token` rewrite for public share links |
 | `scripts/prepare-public.js` | Copies `frontend/dist` to `public/` after the Vite build (Vercel serves static files from `public/`) |
 
 Environment variables (Vercel → Project → Settings → Environment Variables, Production):
@@ -36,7 +37,9 @@ vercel link --yes --project docket
 vercel deploy --prod --yes
 ```
 
-Seed the database once (from the project folder; the machine's IP must be allowed in Atlas Network Access):
+Seed the database once (from the project folder; the machine's IP must be allowed in Atlas Network Access). The v2 seed
+creates 16 realistic tasks with history, dependencies and comments; if the database was seeded with an older version,
+drop `task_management` first so the seed can start cleanly:
 
 ```bash
 cd backend
@@ -101,6 +104,8 @@ Then log in at your Render address as `manager@example.com` / `password123` (or 
   a few minutes before the discussion.
 - To show FR5 live, set `RECURRENCE_CRON` to `* * * * *` in Render → *Environment* (the job then runs every minute).
 - Re-seeding: delete the database in Atlas (*Browse Collections* → drop `task_management`), then run step 4 again.
+- The v2 demo needs the richer seed for the workload ledger, completion columns, activity timeline and dependency badges;
+  public share links use the `/s/:token` rewrite in `vercel.json`.
 
 ## Alternative: Docker (any host)
 ```bash
