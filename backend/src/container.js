@@ -6,6 +6,7 @@ const { RecurrenceService } = require('./services/RecurrenceService');
 const { ReportService } = require('./services/ReportService');
 const { ActivityService } = require('./services/ActivityService');
 const { ShareService } = require('./services/ShareService');
+const { WorkloadService } = require('./services/WorkloadService');
 const { TaskEventBus } = require('./services/TaskEventBus');
 const { createPasswordHasher } = require('./security/passwordHasher');
 const { createTokenService } = require('./security/tokenService');
@@ -39,6 +40,7 @@ function buildContainer(options) {
     notificationService: new NotificationService({ notificationRepository, clock }),
     recurrenceService: new RecurrenceService({ taskRepository, eventBus, clock }),
     reportService: new ReportService({ taskRepository, projectRepository, clock }),
+    workloadService: new WorkloadService({ taskRepository, projectRepository, clock }),
     activityService: new ActivityService({ activityRepository, taskRepository, projectRepository, clock }),
     shareService: new ShareService({ shareRepository, projectRepository, taskRepository, clock }),
   };

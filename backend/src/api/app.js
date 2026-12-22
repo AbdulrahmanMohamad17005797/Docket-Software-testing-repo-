@@ -8,6 +8,7 @@ const taskRoutes = require('./routes/task.routes');
 const commentRoutes = require('./routes/comment.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const reportRoutes = require('./routes/report.routes');
+const workloadRoutes = require('./routes/workload.routes');
 const activityRoutes = require('./routes/activity.routes');
 const { publicShareRoutes, shareRoutes } = require('./routes/share.routes');
 
@@ -41,6 +42,7 @@ function createApp({ services, tokenService, staticDir, apiReady, cronHandler })
   app.use('/api', commentRoutes(services));
   app.use('/api', notificationRoutes(services));
   app.use('/api', reportRoutes(services));
+  app.use('/api', workloadRoutes(services));
   app.use('/api', activityRoutes(services));
   app.use('/api', shareRoutes(services));
 

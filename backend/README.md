@@ -50,6 +50,7 @@ The tests use the same wiring with in-memory repositories (`tests/support`).
 | PATCH | `/api/tasks/:id/status` | assignee | FR2 next status (one way; sets `completedAt`) |
 | POST | `/api/tasks/:id/reopen` | assignee or project manager | v2 reopen a Done task (back to In Progress, clears `completedAt`) |
 | PUT | `/api/tasks/:id/dependencies` | manager | v2 set `blockedBy` (same project, no cycles; blocked tasks cannot start) |
+| GET | `/api/projects/:id/workload` | manager | v2 per-member workload ledger (open, late, done, due soon) |
 | GET | `/api/tasks/:id/activity` | project members | v2 activity timeline for one task (oldest first) |
 | POST / GET | `/api/projects/:id/shares` | manager | v2 create (returns raw token once) / list share links |
 | DELETE | `/api/shares/:id` | manager | v2 revoke a share link |
