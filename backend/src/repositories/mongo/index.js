@@ -15,10 +15,10 @@ const toEntity = (doc) => {
   return { id: String(_id), ...rest };
 };
 const toEntities = (docs) => docs.map(toEntity);
-// Tasks saved before v2 have no completedAt field; expose it as null so every task has the same shape.
+// Tasks saved before v2 have no completedAt / blockedBy fields; expose the same shape for every task.
 const toTask = (doc) => {
   const task = toEntity(doc);
-  return task ? { ...task, completedAt: task.completedAt ?? null } : null;
+  return task ? { ...task, completedAt: task.completedAt ?? null, blockedBy: task.blockedBy ?? [] } : null;
 };
 const toTasks = (docs) => docs.map(toTask);
 const validId = (id) => mongoose.isValidObjectId(id);

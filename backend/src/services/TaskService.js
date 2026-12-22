@@ -4,6 +4,7 @@ const { ValidationError, ForbiddenError, NotFoundError } = require('../domain/er
 const { validateNewTask, validateTaskChanges } = require('../domain/taskValidation');
 const { isValidTransition, isCompleted } = require('../domain/statusRules');
 const { assertValidRecurrence } = require('../domain/recurrence');
+const { wouldCreateCycle, blockingTasks } = require('../domain/dependencies');
 const { TASK_EVENTS } = require('./TaskEventBus');
 
 /**
@@ -70,6 +71,7 @@ class TaskService {
       createdBy: manager.id,
       status: STATUS.TODO,
       completedAt: null,
+      blockedBy: [],
       priority: fields.priority,
       dueDate: fields.dueDate,
       recurrence: fields.recurrence,
@@ -92,6 +94,15 @@ class TaskService {
   async remove(manager, taskId) {
     const task = await this.#requireManagedTask(manager, taskId);
     await this.taskRepository.delete(task.id);
+
+    // Keep dependents consistent: the deleted task can no longer block anything.
+    const dependents = (await this.taskRepository.findByProject(task.projectId))
+      .filter((other) => (other.blockedBy ?? []).includes(task.id));
+    for (const dependent of dependents) {
+      await this.taskRepository.update(dependent.id, {
+        blockedBy: dependent.blockedBy.filter((id) => id !== task.id),
+      });
+    }
   }
 
   // ───────────── Milestone 3: FR7 edit and reassign ─────────────
@@ -141,6 +152,13 @@ class TaskService {
       throw new ValidationError(`A task cannot move from "${task.status}" to "${newStatus}"`);
     }
 
+    // v2 — hard block: a task cannot start (or finish) while any blocker is not Done.
+    const projectTasks = await this.taskRepository.findByProject(task.projectId);
+    const openBlockers = blockingTasks(task, projectTasks);
+    if (openBlockers.length) {
+      throw new ValidationError(`This task is blocked by unfinished work: ${openBlockers.map((item) => item.title).join(', ')}`);
+    }
+
     const updated = await this.taskRepository.update(task.id, {
       status: newStatus,
       completedAt: isCompleted(newStatus) ? this.clock.now() : null,
@@ -172,6 +190,41 @@ class TaskService {
       completedAt: null,
     });
     await this.eventBus.publish(TASK_EVENTS.REOPENED, { task: updated, actor: user });
+    return updated;
+  }
+
+  // ───────────── v2: task dependencies ─────────────
+
+  /**
+   * v2 — the manager sets which tasks must finish before this one can start.
+   *
+   * requires: manager is the logged-in manager; blockedBy is an array of task ids in the same project
+   * effects:  saves the cleaned list (duplicates removed), publishes TASK_EVENTS.DEPENDENCIES_CHANGED,
+   *           returns the updated task
+   * throws:   404 unknown task · 403 not this project's manager ·
+   *           400 not a list of ids, the task itself, a task outside the project, or a cycle
+   * modifies: the task's blockedBy
+   */
+  async setDependencies(manager, taskId, blockedBy) {
+    const task = await this.#requireManagedTask(manager, taskId);
+    if (!Array.isArray(blockedBy) || blockedBy.some((id) => typeof id !== 'string' || id.length === 0)) {
+      throw new ValidationError('blockedBy must be a list of task ids');
+    }
+    const unique = [...new Set(blockedBy)];
+    if (unique.includes(task.id)) throw new ValidationError('A task cannot depend on itself');
+
+    const projectTasks = await this.taskRepository.findByProject(task.projectId);
+    for (const id of unique) {
+      if (!projectTasks.some((item) => item.id === id)) {
+        throw new ValidationError('Every blocker must be another task in this project');
+      }
+    }
+    if (wouldCreateCycle(projectTasks, task.id, unique)) {
+      throw new ValidationError('Dependencies cannot form a cycle');
+    }
+
+    const updated = await this.taskRepository.update(task.id, { blockedBy: unique });
+    await this.eventBus.publish(TASK_EVENTS.DEPENDENCIES_CHANGED, { task: updated, actor: manager });
     return updated;
   }
 

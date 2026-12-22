@@ -34,6 +34,10 @@ module.exports = function taskRoutes({ taskService }) {
   router.post('/tasks/:id/reopen', asyncHandler(async (req, res) =>
     res.json(await taskService.reopen(req.user, req.params.id))));
 
+  // v2: dependencies (manager sets which tasks block this one)
+  router.put('/tasks/:id/dependencies', requireManager, asyncHandler(async (req, res) =>
+    res.json(await taskService.setDependencies(req.user, req.params.id, req.body?.blockedBy))));
+
   // Zeyad, Phase 2 (FR5)
   router.patch('/tasks/:id/recurrence', requireManager, asyncHandler(async (req, res) =>
     res.json(await taskService.setRecurrence(req.user, req.params.id, req.body?.recurrence))));

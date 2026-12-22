@@ -44,6 +44,8 @@ class RecurrenceService {
         assigneeName: task.assigneeName,
         createdBy: task.createdBy,
         status: STATUS.TODO,
+        completedAt: null,
+        blockedBy: [],
         priority: task.priority,
         dueDate: nextDueDateOnOrAfter(strategy, task.dueDate, today),
         recurrence: task.recurrence,

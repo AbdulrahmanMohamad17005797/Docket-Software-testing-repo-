@@ -34,6 +34,7 @@ const Task = define('Task', new Schema({
   createdBy: { type: String, required: true },
   status: { type: String, enum: Object.values(STATUS), default: STATUS.TODO },
   completedAt: { type: Date, default: null },
+  blockedBy: { type: [String], default: [] },
   priority: { type: String, enum: [...PRIORITIES], default: DEFAULT_PRIORITY },
   dueDate: { type: Date, required: true },
   recurrence: { type: String, enum: [...RECURRENCES], default: NO_RECURRENCE },

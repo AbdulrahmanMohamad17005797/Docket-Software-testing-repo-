@@ -49,6 +49,7 @@ The tests use the same wiring with in-memory repositories (`tests/support`).
 | PATCH | `/api/tasks/:id` | manager | FR7 edit details / reassign (Milestone 3) |
 | PATCH | `/api/tasks/:id/status` | assignee | FR2 next status (one way; sets `completedAt`) |
 | POST | `/api/tasks/:id/reopen` | assignee or project manager | v2 reopen a Done task (back to In Progress, clears `completedAt`) |
+| PUT | `/api/tasks/:id/dependencies` | manager | v2 set `blockedBy` (same project, no cycles; blocked tasks cannot start) |
 | GET / POST | `/api/tasks/:id/comments` | project members | FR3 comments |
 | GET | `/api/notifications` | logged in | FR4 my notifications |
 | PATCH | `/api/notifications/:id/read` | owner | FR4 mark as read |

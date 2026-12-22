@@ -51,7 +51,7 @@ function createMemoryRepositories() {
       findByMember: async (userId) => projects.where((p) => p.members.some((m) => m.id === userId)),
     },
     taskRepository: {
-      create: async (task) => tasks.insert({ completedAt: null, ...task }),
+      create: async (task) => tasks.insert({ completedAt: null, blockedBy: [], ...task }),
       findById: async (id) => tasks.get(id),
       findByProject: async (projectId) => tasks.where((t) => t.projectId === projectId).sort(oldestFirst),
       update: async (id, changes) => tasks.patch(id, changes),
