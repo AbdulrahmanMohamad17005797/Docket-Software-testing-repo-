@@ -64,4 +64,20 @@ describe('US6 / FR6 - the report', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByTestId('stage-total')).toHaveTextContent('3');
   });
+
+  test('v2 charts: stage ring and last-7-days completions are drawn beside the ledger', async () => {
+    const now = new Date();
+    const finishedToday = { ...tasks[2], completedAt: now.toISOString() };
+    render(<ReportView project={makeProject()} tasks={[tasks[0], tasks[1], finishedToday]} onOpen={() => {}} />);
+    expect(await screen.findByRole('img', { name: 'Stage split: 2 To Do, 0 In Progress, 1 Done' })).toBeInTheDocument();
+    const days = screen.getAllByTestId('completion-day');
+    expect(days).toHaveLength(7);
+    expect(days[6]).toHaveTextContent('1');
+    expect(days.slice(0, 6).every((day) => day.textContent.includes('0'))).toBe(true);
+  });
+
+  test('v2 charts: says when nothing was finished this week', async () => {
+    render(<ReportView project={makeProject()} tasks={tasks} onOpen={() => {}} />);
+    expect(await screen.findByText('No tasks finished in the last 7 days.')).toBeInTheDocument();
+  });
 });

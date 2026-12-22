@@ -5,6 +5,7 @@ const VIEWS = [
   { id: 'docket', label: 'Docket', icon: 'docket' },
   { id: 'board', label: 'Board', icon: 'board' },
   { id: 'inbox', label: 'Inbox', icon: 'inbox' },
+  { id: 'workload', label: 'Workload', icon: 'workload', managerOnly: true }, // NFR1: manager planning view
   { id: 'report', label: 'Report', icon: 'report', managerOnly: true }, // NFR1: not even offered to members
 ];
 

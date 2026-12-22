@@ -13,6 +13,7 @@ import Masthead from '../components/Masthead';
 import QuickAdd from '../components/QuickAdd';
 import ReportView from '../components/ReportView';
 import TaskSheet from '../components/TaskSheet';
+import WorkloadView from '../components/WorkloadView';
 import EmptyState from '../components/ui/EmptyState';
 import InlineMessage from '../components/ui/InlineMessage';
 import Skeleton from '../components/ui/Skeleton';
@@ -198,6 +199,7 @@ export default function Workspace() {
                 {view === 'inbox' && (
                   <InboxView items={notifications.items} loading={notifications.loading} error={notifications.error} onRetry={notifications.reload} onOpen={openFromNotification} />
                 )}
+                {view === 'workload' && isManager && <WorkloadView project={project} tasks={tasks} />}
                 {view === 'report' && isManager && <ReportView project={project} tasks={tasks} onOpen={openTask} />}
               </>
             )}

@@ -1,4 +1,4 @@
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
 const MS_PER_MINUTE = 60_000;
 
 // Due dates are stored as UTC midnight, so they are always read in UTC (no "previous day" surprises).

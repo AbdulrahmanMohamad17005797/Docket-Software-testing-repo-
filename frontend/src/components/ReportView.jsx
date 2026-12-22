@@ -2,11 +2,41 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { dueLabel, formatDay } from '../domain/dates';
 import { STAGES } from '../domain/stages';
-import { workloadByPerson } from '../domain/taskView';
+import { stageBreakdown, workloadByPerson } from '../domain/taskView';
+import CompletionBars from './ui/CompletionBars';
 import Icon from './ui/Icon';
 import InlineMessage from './ui/InlineMessage';
 import Skeleton from './ui/Skeleton';
 import StageGlyph from './ui/StageGlyph';
+
+const RING_COLOURS = { todo: 'var(--todo)', doing: 'var(--doing)', done: 'var(--done)' };
+
+/** Stage split as a single conic-gradient ring; the ledger beside it carries the same numbers accessibly. */
+function StageRing({ report }) {
+  const { total, stages } = stageBreakdown(report.byStatus);
+  let cursor = 0;
+  const stops = stages.map((stage) => {
+    const start = cursor;
+    cursor += total ? (stage.count / total) * 100 : 0;
+    return `${RING_COLOURS[stage.slug]} ${start}% ${cursor}%`;
+  });
+  const label = `Stage split: ${stages.map((stage) => `${stage.count} ${stage.status}`).join(', ')}`;
+  return (
+    <figure className="ring-figure">
+      <div
+        className="ring"
+        role="img"
+        aria-label={label}
+        style={{ background: total ? `conic-gradient(${stops.join(', ')})` : 'var(--sunk)' }}
+      >
+        <span className="ring__hole" aria-hidden="true">
+          <strong>{total}</strong>
+          <span>{total === 1 ? 'task' : 'tasks'}</span>
+        </span>
+      </div>
+    </figure>
+  );
+}
 
 /**
  * FR6 as a ledger: stage counts (from the API's report) summed to a total, the overdue list, and workload per person
@@ -35,36 +65,41 @@ export default function ReportView({ project, tasks, onOpen }) {
   const people = workloadByPerson(tasks);
   return (
     <div className="report">
-      <table className="ledger">
-        <caption>Tasks by stage</caption>
-        <thead>
-          <tr>
-            <th scope="col">Stage</th>
-            <th scope="col" className="barcell"><span className="sr-only">Share of all tasks</span></th>
-            <th scope="col" className="num">Tasks</th>
-          </tr>
-        </thead>
-        <tbody>
-          {STAGES.map((stage) => {
-            const count = report.byStatus[stage.status] ?? 0;
-            const share = report.total ? Math.round((count / report.total) * 100) : 0;
-            return (
-              <tr key={stage.status} data-testid={`stage-${stage.slug}`}>
-                <th scope="row"><span className="ledger__stage"><StageGlyph status={stage.status} />{stage.label}</span></th>
-                <td className="barcell"><span className="bar" aria-hidden="true"><span className={`bar__fill bar__fill--${stage.slug}`} style={{ width: `${share}%` }} /></span></td>
-                <td className="num" data-testid={`stage-count-${stage.slug}`}>{count}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Total</th>
-            <td className="barcell" />
-            <td className="num" data-testid="stage-total">{report.total}</td>
-          </tr>
-        </tfoot>
-      </table>
+      <div className="report__top">
+        <StageRing report={report} />
+        <table className="ledger">
+          <caption>Tasks by stage</caption>
+          <thead>
+            <tr>
+              <th scope="col">Stage</th>
+              <th scope="col" className="barcell"><span className="sr-only">Share of all tasks</span></th>
+              <th scope="col" className="num">Tasks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STAGES.map((stage) => {
+              const count = report.byStatus[stage.status] ?? 0;
+              const share = report.total ? Math.round((count / report.total) * 100) : 0;
+              return (
+                <tr key={stage.status} data-testid={`stage-${stage.slug}`}>
+                  <th scope="row"><span className="ledger__stage"><StageGlyph status={stage.status} />{stage.label}</span></th>
+                  <td className="barcell"><span className="bar" aria-hidden="true"><span className={`bar__fill bar__fill--${stage.slug}`} style={{ width: `${share}%` }} /></span></td>
+                  <td className="num" data-testid={`stage-count-${stage.slug}`}>{count}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Total</th>
+              <td className="barcell" />
+              <td className="num" data-testid="stage-total">{report.total}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <CompletionBars tasks={tasks} />
 
       <section className="report__section" aria-labelledby="overdue-heading">
         <h2 id="overdue-heading">Overdue <span className="group__count" data-testid="overdue-count">{report.overdue.length}</span></h2>

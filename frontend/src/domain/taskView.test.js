@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { activeFilterCount, applyFilters, blockingTasks, byUrgency, groupTasks, initialFilters, isBlocked, summarize, workloadByPerson } from './taskView';
+import { activeFilterCount, applyFilters, blockingTasks, byUrgency, completionsByDay, groupTasks, initialFilters, isBlocked, stageBreakdown, summarize, workloadByPerson } from './taskView';
 import { alice, bob, daysFromNow, makeTask, manager } from '../test/fixtures';
 
 const tasks = [
@@ -106,5 +106,36 @@ describe('v2 - dependencies on the client', () => {
     expect(isBlocked({ id: 't1', blockedBy: ['b1'] }, [blocker])).toBe(true);
     expect(isBlocked({ id: 't1', blockedBy: ['b2'] }, [finished])).toBe(false);
     expect(isBlocked({ id: 't1', blockedBy: ['missing'] }, [])).toBe(false);
+  });
+});
+
+describe('v2 - report chart helpers', () => {
+  test('completionsByDay counts Done tasks with completedAt in the last 7 UTC days, oldest first', () => {
+    const now = new Date('2026-11-02T09:00:00Z');
+    const done = (completedAt) => makeTask({ status: 'Done', completedAt });
+    const result = completionsByDay([
+      done('2026-11-02T01:00:00Z'),
+      done('2026-11-02T23:59:00Z'),
+      done('2026-10-27T00:00:00Z'), // exactly 6 days ago: first bar
+      done('2026-11-01T12:00:00Z'),
+      done('2026-10-26T23:59:00Z'), // 7 days ago: outside the window
+      done(null),
+      makeTask({ status: 'In Progress', completedAt: '2026-11-01T12:00:00Z' }),
+    ], now);
+    expect(result).toHaveLength(7);
+    expect(result.map((d) => d.date)).toEqual(['2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02']);
+    expect(result.map((d) => d.count)).toEqual([1, 0, 0, 0, 0, 1, 2]);
+    expect(result[6]).toMatchObject({ date: '2026-11-02', label: expect.any(String), count: 2 });
+  });
+
+  test('stageBreakdown turns byStatus into shares that add up to the total', () => {
+    const { total, stages } = stageBreakdown({ 'To Do': 2, 'In Progress': 1, Done: 1 });
+    expect(total).toBe(4);
+    expect(stages).toEqual([
+      { status: 'To Do', slug: 'todo', count: 2, share: 50 },
+      { status: 'In Progress', slug: 'doing', count: 1, share: 25 },
+      { status: 'Done', slug: 'done', count: 1, share: 25 },
+    ]);
+    expect(stageBreakdown().stages.map((s) => s.share)).toEqual([0, 0, 0]);
   });
 });

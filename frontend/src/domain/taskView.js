@@ -1,5 +1,5 @@
-import { PRIORITY } from './stages';
-import { daysUntilDue, isOverdue } from './dates';
+import { PRIORITY, STAGE } from './stages';
+import { DAY_MS, daysUntilDue, isOverdue, startOfDayUTC } from './dates';
 
 /* All of these work on the tasks already loaded for the open project: the API has no search or filter endpoints. */
 
@@ -89,6 +89,31 @@ export function summarize(tasks, now = new Date()) {
     open: tasks.filter((t) => t.status !== 'Done').length,
     late: tasks.filter((t) => isOverdue(t, now)).length,
   };
+}
+
+/** v2 — counts of finished tasks per UTC day for the last 7 days (oldest first), for the report's small bar chart. */
+export function completionsByDay(tasks, now = new Date()) {
+  const today = startOfDayUTC(now);
+  const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today.getTime() - (6 - index) * DAY_MS);
+    return { date: date.toISOString().slice(0, 10), label: weekday.format(date), count: 0 };
+  });
+  const byDate = new Map(days.map((day) => [day.date, day]));
+  for (const task of tasks) {
+    if (task.status !== 'Done' || !task.completedAt) continue;
+    const key = startOfDayUTC(new Date(task.completedAt)).toISOString().slice(0, 10);
+    const day = byDate.get(key);
+    if (day) day.count += 1;
+  }
+  return days;
+}
+
+/** v2 — stage shares for the report's completion ring: [{ status, slug, count, share }] plus total. */
+export function stageBreakdown(byStatus = {}) {
+  const counts = Object.values(STAGE).map((stage) => ({ status: stage.status, slug: stage.slug, count: byStatus[stage.status] ?? 0 }));
+  const total = counts.reduce((sum, item) => sum + item.count, 0);
+  return { total, stages: counts.map((item) => ({ ...item, share: total ? Math.round((item.count / total) * 100) : 0 })) };
 }
 
 /** v2 — the unfinished blockers of a task (same rule as the backend's hard block). */

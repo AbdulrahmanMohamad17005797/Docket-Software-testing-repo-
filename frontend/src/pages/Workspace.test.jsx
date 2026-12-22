@@ -206,4 +206,20 @@ describe('every state has an answer', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Report' }));
     expect(await screen.findByTestId('stage-total')).toHaveTextContent('2');
   });
+
+  test('v2: the manager opens Workload; a member is not offered it', async () => {
+    api.workload.mockResolvedValue({
+      projectId: 'p1',
+      members: [{ assigneeId: alice.id, name: alice.name, todo: 1, doing: 0, done: 0, open: 1, late: 1, dueSoon: 0, completedLast7Days: 0 }],
+      totals: { open: 1, late: 1, done: 0, dueSoon: 0 },
+    });
+    const { unmount } = renderAs(manager);
+    await userEvent.click(await screen.findByRole('button', { name: 'Workload' }));
+    expect(await screen.findByRole('table', { name: 'Open work by person' })).toBeInTheDocument();
+    unmount();
+
+    renderAs(alice);
+    await screen.findByText('Alice task');
+    expect(screen.queryByRole('button', { name: 'Workload' })).not.toBeInTheDocument();
+  });
 });
