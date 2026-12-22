@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { User, Project, Task, Comment, Notification, Activity } = require('./models');
+const { User, Project, Task, Comment, Notification, Activity, ShareLink } = require('./models');
 
 /*
  * REPOSITORY pattern (data access layer, Figure 1).
@@ -78,6 +78,19 @@ class MongoActivityRepository {
   }
 }
 
+class MongoShareRepository {
+  async create(data) { return toEntity((await ShareLink.create(data)).toObject()); }
+  async findById(id) { return validId(id) ? toEntity(await ShareLink.findById(id).lean()) : null; }
+  async findByTokenHash(tokenHash) { return toEntity(await ShareLink.findOne({ tokenHash }).lean()); }
+  async findByProject(projectId) {
+    return toEntities(await ShareLink.find({ projectId }).sort({ createdAt: -1, _id: -1 }).lean());
+  }
+  async revoke(id, at) {
+    if (!validId(id)) return null;
+    return toEntity(await ShareLink.findByIdAndUpdate(id, { revokedAt: at }, { new: true }).lean());
+  }
+}
+
 /**
  * requires: a MongoDB connection is open (Database.getInstance().connect)
  * effects:  returns the repositories the services need
@@ -91,6 +104,7 @@ function createMongoRepositories() {
     commentRepository: new MongoCommentRepository(),
     notificationRepository: new MongoNotificationRepository(),
     activityRepository: new MongoActivityRepository(),
+    shareRepository: new MongoShareRepository(),
   };
 }
 

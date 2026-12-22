@@ -38,6 +38,7 @@ function createMemoryRepositories() {
   const comments = createStore();
   const notifications = createStore();
   const activities = createStore();
+  const shares = createStore();
 
   return {
     userRepository: {
@@ -73,6 +74,13 @@ function createMemoryRepositories() {
     activityRepository: {
       create: async (activity) => activities.insert(activity),
       findByTask: async (taskId) => activities.where((a) => a.taskId === taskId).sort(oldestFirst),
+    },
+    shareRepository: {
+      create: async (share) => shares.insert({ revokedAt: null, ...share }),
+      findById: async (id) => shares.get(id),
+      findByTokenHash: async (tokenHash) => shares.where((s) => s.tokenHash === tokenHash)[0] || null,
+      findByProject: async (projectId) => shares.where((s) => s.projectId === projectId).sort(newestFirst),
+      revoke: async (id, at) => shares.patch(id, { revokedAt: at }),
     },
   };
 }

@@ -51,6 +51,9 @@ The tests use the same wiring with in-memory repositories (`tests/support`).
 | POST | `/api/tasks/:id/reopen` | assignee or project manager | v2 reopen a Done task (back to In Progress, clears `completedAt`) |
 | PUT | `/api/tasks/:id/dependencies` | manager | v2 set `blockedBy` (same project, no cycles; blocked tasks cannot start) |
 | GET | `/api/tasks/:id/activity` | project members | v2 activity timeline for one task (oldest first) |
+| POST / GET | `/api/projects/:id/shares` | manager | v2 create (returns raw token once) / list share links |
+| DELETE | `/api/shares/:id` | manager | v2 revoke a share link |
+| GET | `/api/share/:token` | anyone (public) | v2 read-only project snapshot for an active share link |
 | GET / POST | `/api/tasks/:id/comments` | project members | FR3 comments |
 | GET | `/api/notifications` | logged in | FR4 my notifications |
 | PATCH | `/api/notifications/:id/read` | owner | FR4 mark as read |

@@ -71,4 +71,14 @@ const Activity = define('Activity', new Schema({
   createdAt: { type: Date, default: Date.now },
 }));
 
-module.exports = { User, Project, Task, Comment, Notification, Activity };
+// v2 share links: only the token hash is stored (unique index), never the raw token.
+const ShareLink = define('ShareLink', new Schema({
+  projectId: { type: String, required: true, index: true },
+  tokenHash: { type: String, required: true, unique: true },
+  createdBy: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+  expiresAt: { type: Date, required: true },
+  revokedAt: { type: Date, default: null },
+}));
+
+module.exports = { User, Project, Task, Comment, Notification, Activity, ShareLink };

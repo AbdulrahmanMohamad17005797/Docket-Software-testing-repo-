@@ -9,6 +9,7 @@ const commentRoutes = require('./routes/comment.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const reportRoutes = require('./routes/report.routes');
 const activityRoutes = require('./routes/activity.routes');
+const { publicShareRoutes, shareRoutes } = require('./routes/share.routes');
 
 /**
  * API layer (Figure 1): builds the Express app.
@@ -32,6 +33,7 @@ function createApp({ services, tokenService, staticDir, apiReady, cronHandler })
   if (apiReady) app.use('/api', apiReady);
   if (cronHandler) app.get('/api/cron/recurrence', cronHandler);
   app.use('/api/auth', authRoutes(services));
+  app.use('/api', publicShareRoutes(services)); // public read-only share links (token is the credential)
 
   // Everything below requires a logged-in user.
   app.use('/api', createAuthenticate(tokenService));
@@ -40,6 +42,7 @@ function createApp({ services, tokenService, staticDir, apiReady, cronHandler })
   app.use('/api', notificationRoutes(services));
   app.use('/api', reportRoutes(services));
   app.use('/api', activityRoutes(services));
+  app.use('/api', shareRoutes(services));
 
   if (staticDir) {
     app.use(express.static(staticDir));
