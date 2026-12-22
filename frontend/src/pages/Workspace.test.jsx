@@ -246,7 +246,7 @@ describe('v2 - command palette', () => {
   test('the palette switches views and lists manager-only commands for managers only', async () => {
     const { unmount } = renderAs(manager);
     await screen.findByText('Bob task');
-    await userEvent.click(screen.getByRole('button', { name: 'Open command palette' }));
+    await userEvent.click(screen.getByRole('button', { name: /Open command palette/ }));
     const dialog = screen.getByRole('dialog', { name: 'Command palette' });
     expect(within(dialog).getByRole('option', { name: /Go to Workload/ })).toBeInTheDocument();
     expect(within(dialog).getByRole('option', { name: /Share project/ })).toBeInTheDocument();
@@ -256,7 +256,7 @@ describe('v2 - command palette', () => {
 
     renderAs(alice);
     await screen.findByText('Alice task');
-    await userEvent.click(screen.getByRole('button', { name: 'Open command palette' }));
+    await userEvent.click(screen.getByRole('button', { name: /Open command palette/ }));
     const memberDialog = screen.getByRole('dialog', { name: 'Command palette' });
     expect(within(memberDialog).queryByRole('option', { name: /Go to Workload/ })).not.toBeInTheDocument();
     expect(within(memberDialog).queryByRole('option', { name: /Report/ })).not.toBeInTheDocument();

@@ -56,7 +56,7 @@ describe('navigation', () => {
     const onPalette = vi.fn();
     const onToggleFocus = vi.fn();
     setup(alice, { onPalette, onToggleFocus });
-    await userEvent.click(screen.getByRole('button', { name: 'Open command palette' }));
+    await userEvent.click(screen.getByRole('button', { name: /Open command palette/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Enter focus mode' }));
     expect(onPalette).toHaveBeenCalled();
     expect(onToggleFocus).toHaveBeenCalled();

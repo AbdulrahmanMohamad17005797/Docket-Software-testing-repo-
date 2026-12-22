@@ -81,11 +81,11 @@ export default function SharedProjectPage({ token }) {
               {project.members.map((member) => member.name).join(' · ') || 'No members listed'}
             </p>
           </div>
-          <dl className="summary shared__summary">
+          <p className="summary shared__summary">
             <span><strong>{open}</strong> open</span>
             <span><strong>{done}</strong> done</span>
             <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
-          </dl>
+          </p>
         </div>
 
         {tasks.length === 0 ? (

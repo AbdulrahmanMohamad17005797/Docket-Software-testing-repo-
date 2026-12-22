@@ -61,4 +61,37 @@ test.describe('accessibility scan (axe, WCAG 2.1 A and AA)', () => {
     await expect(page.getByTestId('note').first()).toBeVisible(); // Alice has notifications from the seed data
     await expectNoViolations(page, 'mobile inbox with notifications');
   });
+
+  test('v2: workload, command palette, share dialog, focus mode and the public share page', async ({ page, request }) => {
+    const manager = await apiLogin(request, 'manager');
+    const project = await firstProject(request, manager);
+    const created = await request.post(`/api/projects/${project.id}/shares`, { headers: manager.headers });
+    expect(created.status()).toBe(201);
+    const link = await created.json();
+
+    await uiLogin(page, 'manager');
+    await view(page, 'Workload').click();
+    await expect(page.getByRole('table', { name: 'Open work by person' })).toBeVisible();
+    await expectNoViolations(page, 'workload');
+
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+    await expectNoViolations(page, 'command palette');
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Share project' }).click();
+    await expect(page.getByRole('dialog', { name: /Share .*Website Launch/ })).toBeVisible();
+    await expectNoViolations(page, 'share dialog');
+    await page.getByRole('button', { name: 'Close share dialog' }).click();
+
+    await page.getByRole('button', { name: 'Enter focus mode' }).click();
+    await expect(page.getByRole('button', { name: 'Exit focus mode' })).toBeVisible();
+    await expectNoViolations(page, 'focus mode');
+    await page.getByRole('button', { name: 'Exit focus mode' }).click();
+
+    await page.goto(`/s/${link.token}`);
+    await expect(page.getByRole('heading', { name: project.name })).toBeVisible();
+    await expectNoViolations(page, 'shared project page');
+    await request.delete(`/api/shares/${link.id}`, { headers: manager.headers });
+  });
 });

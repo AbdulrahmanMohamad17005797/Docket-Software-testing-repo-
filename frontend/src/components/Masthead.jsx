@@ -47,9 +47,9 @@ export default function Masthead({ user, view, onView, unread, onLogout, onShare
       </nav>
       <div className="masthead__tools">
         {onPalette && (
-          <button type="button" className="btn btn--quiet masthead__tool" onClick={onPalette} aria-label="Open command palette">
+          <button type="button" className="btn btn--quiet masthead__tool" onClick={onPalette} aria-label="Open command palette Ctrl K">
             <Icon name="command" />
-            <span className="masthead__tool-label" aria-hidden="true">Commands</span>
+            <span className="masthead__tool-label" aria-hidden="true">Palette</span>{' '}
             <kbd className="kbd" aria-hidden="true">Ctrl K</kbd>
           </button>
         )}
