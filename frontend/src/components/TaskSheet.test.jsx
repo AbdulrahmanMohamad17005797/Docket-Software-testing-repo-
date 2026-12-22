@@ -125,6 +125,20 @@ describe('NFR1 in the UI - manager-only controls', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Only the project manager');
     expect(screen.getByRole('combobox', { name: 'Repeat' })).toHaveValue('none');
   });
+
+  test('v2: changing the repeat setting offers an Undo that restores the old value', async () => {
+    api.setRecurrence.mockResolvedValue({});
+    const { onToast, onChanged, onAnnounce } = setup(manager, makeTask({ recurrence: 'weekly' }));
+    await screen.findByText('Started');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Repeat' }), 'daily');
+    expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ message: 'Repeat set to “Every day”', undoLabel: 'Undo' }));
+    const offered = onToast.mock.calls[0][0];
+    await offered.onUndo();
+    expect(api.setRecurrence).toHaveBeenLastCalledWith('t1', 'weekly');
+    expect(screen.getByRole('combobox', { name: 'Repeat' })).toHaveValue('weekly');
+    expect(onChanged).toHaveBeenCalled();
+    expect(onAnnounce).toHaveBeenCalledWith('Repeat restored to “Every week”');
+  });
 });
 
 describe('deleting a task asks first', () => {

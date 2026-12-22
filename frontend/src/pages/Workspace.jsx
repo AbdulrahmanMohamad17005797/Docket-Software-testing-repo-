@@ -6,6 +6,7 @@ import { useNotifications, useProjectTasks, useProjects } from '../hooks/useProj
 import { STAGE } from '../domain/stages';
 import { activeFilterCount, applyFilters, groupTasks, initialFilters, summarize } from '../domain/taskView';
 import BoardView from '../components/BoardView';
+import CommandPalette from '../components/CommandPalette';
 import Docket from '../components/Docket';
 import FilterBar from '../components/FilterBar';
 import InboxView from '../components/InboxView';
@@ -18,6 +19,10 @@ import WorkloadView from '../components/WorkloadView';
 import EmptyState from '../components/ui/EmptyState';
 import InlineMessage from '../components/ui/InlineMessage';
 import Skeleton from '../components/ui/Skeleton';
+import Toast from '../components/ui/Toast';
+
+const TOAST_MS = 8000;
+const isWorkView = (value) => value === 'docket' || value === 'board';
 
 /** Move keyboard focus to a task's control after the list re-renders (the row may have moved to another group). */
 function focusTaskControl(taskId) {
@@ -44,6 +49,9 @@ export default function Workspace() {
   const [busyId, setBusyId] = useState(null);
   const [doneOpen, setDoneOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [toast, setToast] = useState(null);
   const [actionError, setActionError] = useState('');
   const [announcement, setAnnouncement] = useState('');
 
@@ -82,17 +90,63 @@ export default function Workspace() {
     });
   }, []);
 
+  const showToast = useCallback((next) => {
+    setToast({ id: Date.now(), ...next });
+  }, []);
+
+  // Toasts dismiss themselves, unless the user is mid-undo.
+  useEffect(() => {
+    if (!toast || toast.busy) return undefined;
+    const timer = setTimeout(() => setToast(null), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const toggleFocus = useCallback(() => {
+    const next = !focusMode;
+    setFocusMode(next);
+    if (next) setView((currentView) => (isWorkView(currentView) ? currentView : 'docket'));
+    setAnnouncement(next ? 'Focus mode on' : 'Focus mode off');
+  }, [focusMode]);
+
   useHotkeys({
     '/': (event) => { if (searchRef.current) { event.preventDefault(); searchRef.current.focus(); } },
     n: (event) => { if (isManager && titleRef.current) { event.preventDefault(); titleRef.current.focus(); } },
-    Escape: () => { if (selectedId) closeTask(); },
+    f: (event) => { if (!selectedId) { event.preventDefault(); toggleFocus(); } },
+    Escape: () => {
+      if (selectedId) closeTask();
+      else if (focusMode) toggleFocus();
+    },
   });
+
+  // Ctrl/⌘-K opens the palette from anywhere, including while typing in a field.
+  useEffect(() => {
+    function onKeyDown(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!shareOpen) setPaletteOpen((open) => !open);
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [shareOpen]);
 
   const changeProject = (id) => {
     setProjectId(id);
     setSelectedId(null);
     setActionError('');
   };
+
+  async function undoToast() {
+    if (!toast?.onUndo || toast.busy) return;
+    const action = toast.onUndo;
+    setToast((current) => (current ? { ...current, busy: true } : current));
+    try {
+      await action();
+      setToast(null);
+    } catch (err) {
+      setToast({ id: Date.now(), tone: 'error', message: `Could not undo: ${err.message}` });
+    }
+  }
 
   async function advance(task) {
     const next = STAGE[task.status].next;
@@ -102,7 +156,19 @@ export default function Workspace() {
     try {
       await api.changeStatus(task.id, next);
       await tasksState.reload({ silent: true });
-      if (next === 'Done') setDoneOpen(true);
+      if (next === 'Done') {
+        setDoneOpen(true);
+        showToast({
+          message: `“${task.title}” moved to Done`,
+          undoLabel: 'Undo',
+          onUndo: async () => {
+            await api.reopenTask(task.id);
+            setDoneOpen(false);
+            await tasksState.reload({ silent: true });
+            setAnnouncement(`Reopened “${task.title}”`);
+          },
+        });
+      }
       setAnnouncement(`“${task.title}” moved to ${STAGE[next].label}`);
       requestAnimationFrame(() => focusTaskControl(task.id));
     } catch (err) {
@@ -132,12 +198,48 @@ export default function Workspace() {
   }
 
   const clearFilters = () => setFilters({ ...initialFilters(user), groupBy: filters.groupBy });
-  const showWork = view === 'docket' || view === 'board';
+  const showWork = isWorkView(view);
+
+  const goToView = (nextView) => {
+    setView(nextView);
+    if (!isWorkView(nextView) && focusMode) setFocusMode(false);
+  };
+
+  const paletteItems = project
+    ? [
+      { id: 'view-docket', label: 'Go to Docket', group: 'Views', hint: 'Task list, grouped', keywords: ['list'], run: () => goToView('docket') },
+      { id: 'view-board', label: 'Go to Board', group: 'Views', hint: 'Kanban by stage', keywords: ['columns'], run: () => goToView('board') },
+      { id: 'view-inbox', label: 'Go to Inbox', group: 'Views', hint: 'Notifications', keywords: ['messages'], run: () => goToView('inbox') },
+      ...(isManager ? [
+        { id: 'view-workload', label: 'Go to Workload', group: 'Views', hint: 'Who is carrying what', keywords: ['team load capacity'], run: () => goToView('workload') },
+        { id: 'view-report', label: 'Go to Report', group: 'Views', hint: 'Stage counts and overdue', keywords: ['charts status'], run: () => goToView('report') },
+      ] : []),
+      ...(isManager ? [
+        { id: 'action-add', label: 'Add a task', group: 'Actions', hint: 'Jump to quick add', keywords: ['create new'], run: () => { setView('docket'); setFocusMode(false); requestAnimationFrame(() => titleRef.current?.focus()); } },
+        { id: 'action-share', label: 'Share project', group: 'Actions', hint: 'Create a read-only link', keywords: ['link public'], run: () => setShareOpen(true) },
+      ] : []),
+      { id: 'action-focus', label: focusMode ? 'Exit focus mode' : 'Enter focus mode', group: 'Actions', hint: 'Distraction-free view', keywords: ['zen quiet'], run: toggleFocus },
+      ...(filterCount > 0 ? [{ id: 'action-clear-filters', label: 'Clear filters', group: 'Actions', hint: 'Show every task again', run: clearFilters }] : []),
+      ...tasks.map((task) => ({
+        id: `task-${task.id}`,
+        label: task.title,
+        group: 'Tasks',
+        hint: `${task.assigneeName} · ${STAGE[task.status].label}`,
+        keywords: [task.description, task.priority, task.status, task.assigneeName],
+        run: () => openTask(task.id),
+      })),
+    ]
+    : [];
 
   return (
-    <div className="app">
+    <div className={`app${focusMode ? ' app--focus' : ''}`}>
       <a className="skip" href="#main">Skip to content</a>
-      <Masthead user={user} view={view} onView={setView} unread={notifications.unread} onLogout={logout} onShare={isManager && project ? () => setShareOpen(true) : undefined} />
+      <Masthead
+        user={user} view={view} onView={goToView} unread={notifications.unread} onLogout={logout}
+        onShare={isManager && project ? () => setShareOpen(true) : undefined}
+        onPalette={project ? () => setPaletteOpen(true) : undefined}
+        focusMode={focusMode} onToggleFocus={project ? toggleFocus : undefined} projectName={project?.name}
+      />
 
       <div className="page">
         <div className={`workspace${selectedTask ? ' workspace--sheet' : ''}`}>
@@ -153,27 +255,29 @@ export default function Workspace() {
 
             {project && (
               <>
-                <div className="page-head">
-                  <h1 className="page-title">
-                    {projects.length > 1 ? (
-                      <>
-                        <label className="sr-only" htmlFor="project-select">Project</label>
-                        <select id="project-select" className="project-select" value={projectId ?? ''} onChange={(event) => changeProject(event.target.value)}>
-                          {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                        </select>
-                      </>
-                    ) : project.name}
-                  </h1>
-                  <p className="summary">
-                    <span><strong>{summary.open}</strong> open</span>
-                    {summary.late > 0 && <span className="summary__late"><strong>{summary.late}</strong> late</span>}
-                    <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
-                  </p>
-                </div>
+                {!focusMode && (
+                  <div className="page-head">
+                    <h1 className="page-title">
+                      {projects.length > 1 ? (
+                        <>
+                          <label className="sr-only" htmlFor="project-select">Project</label>
+                          <select id="project-select" className="project-select" value={projectId ?? ''} onChange={(event) => changeProject(event.target.value)}>
+                            {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                          </select>
+                        </>
+                      ) : project.name}
+                    </h1>
+                    <p className="summary">
+                      <span><strong>{summary.open}</strong> open</span>
+                      {summary.late > 0 && <span className="summary__late"><strong>{summary.late}</strong> late</span>}
+                      <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
+                    </p>
+                  </div>
+                )}
 
                 <InlineMessage onDismiss={() => setActionError('')}>{actionError}</InlineMessage>
 
-                {showWork && (
+                {showWork && !focusMode && (
                   <>
                     {isManager && <QuickAdd project={project} titleRef={titleRef} onCreated={created} />}
                     <FilterBar
@@ -211,7 +315,7 @@ export default function Workspace() {
             <TaskSheet
               key={selectedTask.id} task={selectedTask} project={project} user={user} isManager={isManager} busy={busyId === selectedTask.id}
               tasks={tasks} onClose={closeTask} onAdvance={advance} onChanged={() => tasksState.reload({ silent: true })} onDeleted={deleted}
-              onAnnounce={setAnnouncement}
+              onAnnounce={setAnnouncement} onToast={showToast}
             />
           )}
         </div>
@@ -220,6 +324,15 @@ export default function Workspace() {
       {shareOpen && project && (
         <ShareDialog project={project} onClose={() => setShareOpen(false)} onAnnounce={setAnnouncement} />
       )}
+
+      {paletteOpen && project && (
+        <CommandPalette open items={paletteItems} onClose={() => setPaletteOpen(false)} />
+      )}
+
+      <Toast
+        toast={toast ? { ...toast, onUndo: toast.onUndo ? undoToast : undefined } : null}
+        onDismiss={() => setToast(null)}
+      />
 
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
     </div>

@@ -79,12 +79,23 @@ export default function TaskSheet({ task, project, user, isManager, busy, tasks 
 
   async function changeRepeat(event) {
     const value = event.target.value;
+    const previous = task.recurrence;
     setRepeat(value);
     setActionError('');
     try {
       await api.setRecurrence(task.id, value);
       onAnnounce(`Repeat set to “${RECURRENCE[value].label}”`);
       onChanged();
+      onToast?.({
+        message: `Repeat set to “${RECURRENCE[value].label}”`,
+        undoLabel: 'Undo',
+        onUndo: async () => {
+          await api.setRecurrence(task.id, previous);
+          setRepeat(previous);
+          onChanged();
+          onAnnounce(`Repeat restored to “${RECURRENCE[previous].label}”`);
+        },
+      });
     } catch (err) {
       setRepeat(task.recurrence);
       setActionError(err.message);

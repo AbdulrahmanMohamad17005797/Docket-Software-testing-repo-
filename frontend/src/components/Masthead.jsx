@@ -9,7 +9,24 @@ const VIEWS = [
   { id: 'report', label: 'Report', icon: 'report', managerOnly: true }, // NFR1: not even offered to members
 ];
 
-export default function Masthead({ user, view, onView, unread, onLogout, onShare }) {
+export default function Masthead({ user, view, onView, unread, onLogout, onShare, onPalette, focusMode, onToggleFocus, projectName }) {
+  // v2 — focus mode replaces the masthead with a quiet strip: brand, where you are, and the way out.
+  if (focusMode) {
+    return (
+      <header className="masthead masthead--focus">
+        <BrandMark />
+        <p className="masthead__focus">
+          <span className="eyebrow">Focus mode</span>
+          {projectName && <span className="masthead__focus-project">{projectName}</span>}
+        </p>
+        <button type="button" className="btn btn--sm masthead__exit-focus" onClick={onToggleFocus} aria-label="Exit focus mode">
+          <Icon name="focus" size={16} />
+          <span>Exit focus</span>
+        </button>
+      </header>
+    );
+  }
+
   const views = VIEWS.filter((item) => !item.managerOnly || user.role === 'manager');
   return (
     <header className="masthead">
@@ -28,6 +45,21 @@ export default function Masthead({ user, view, onView, unread, onLogout, onShare
           </button>
         ))}
       </nav>
+      <div className="masthead__tools">
+        {onPalette && (
+          <button type="button" className="btn btn--quiet masthead__tool" onClick={onPalette} aria-label="Open command palette">
+            <Icon name="command" />
+            <span className="masthead__tool-label" aria-hidden="true">Commands</span>
+            <kbd className="kbd" aria-hidden="true">Ctrl K</kbd>
+          </button>
+        )}
+        {onToggleFocus && (
+          <button type="button" className="btn btn--quiet masthead__tool" onClick={onToggleFocus} aria-label="Enter focus mode">
+            <Icon name="focus" />
+            <span className="masthead__tool-label" aria-hidden="true">Focus</span>
+          </button>
+        )}
+      </div>
       <div className="who">
         <div>
           <div className="who__name">{user.name}</div>

@@ -51,4 +51,24 @@ describe('navigation', () => {
     setup(alice, { onShare });
     expect(screen.queryByRole('button', { name: 'Share project' })).not.toBeInTheDocument();
   });
+
+  test('v2: offers the command palette and focus mode to everyone', async () => {
+    const onPalette = vi.fn();
+    const onToggleFocus = vi.fn();
+    setup(alice, { onPalette, onToggleFocus });
+    await userEvent.click(screen.getByRole('button', { name: 'Open command palette' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Enter focus mode' }));
+    expect(onPalette).toHaveBeenCalled();
+    expect(onToggleFocus).toHaveBeenCalled();
+  });
+
+  test('v2: in focus mode the masthead is a quiet strip with the project and an exit control', async () => {
+    const onToggleFocus = vi.fn();
+    setup(manager, { focusMode: true, onToggleFocus, projectName: 'Website Launch' });
+    expect(screen.queryByRole('navigation', { name: 'Views' })).not.toBeInTheDocument();
+    expect(screen.getByText('Focus mode')).toBeInTheDocument();
+    expect(screen.getByText('Website Launch')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Exit focus mode' }));
+    expect(onToggleFocus).toHaveBeenCalled();
+  });
 });

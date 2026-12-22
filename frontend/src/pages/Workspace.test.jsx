@@ -223,3 +223,152 @@ describe('every state has an answer', () => {
     expect(screen.queryByRole('button', { name: 'Workload' })).not.toBeInTheDocument();
   });
 });
+
+describe('v2 - command palette', () => {
+  test('Ctrl+K opens the palette; typing filters to a task and Enter opens it', async () => {
+    renderAs(manager);
+    await screen.findByText('Bob task');
+    await userEvent.keyboard('{Control>}k{/Control}');
+    expect(screen.getByRole('dialog', { name: 'Command palette' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Search commands and tasks' })).toHaveFocus();
+
+    await userEvent.keyboard('bob');
+    const dialog = screen.getByRole('dialog', { name: 'Command palette' });
+    const options = within(dialog).getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Bob task');
+    await userEvent.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('complementary', { name: 'Task details' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bob task' })).toBeInTheDocument();
+  });
+
+  test('the palette switches views and lists manager-only commands for managers only', async () => {
+    const { unmount } = renderAs(manager);
+    await screen.findByText('Bob task');
+    await userEvent.click(screen.getByRole('button', { name: 'Open command palette' }));
+    const dialog = screen.getByRole('dialog', { name: 'Command palette' });
+    expect(within(dialog).getByRole('option', { name: /Go to Workload/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole('option', { name: /Share project/ })).toBeInTheDocument();
+    await userEvent.keyboard('board{Enter}');
+    expect(await screen.findByRole('group', { name: 'Board lanes' })).toBeInTheDocument();
+    unmount();
+
+    renderAs(alice);
+    await screen.findByText('Alice task');
+    await userEvent.click(screen.getByRole('button', { name: 'Open command palette' }));
+    const memberDialog = screen.getByRole('dialog', { name: 'Command palette' });
+    expect(within(memberDialog).queryByRole('option', { name: /Go to Workload/ })).not.toBeInTheDocument();
+    expect(within(memberDialog).queryByRole('option', { name: /Report/ })).not.toBeInTheDocument();
+    expect(within(memberDialog).queryByRole('option', { name: /Share project/ })).not.toBeInTheDocument();
+    expect(within(memberDialog).getByRole('option', { name: /Enter focus mode/ })).toBeInTheDocument();
+  });
+
+  test('the manager can reach "Add a task" from the palette and lands in the title field', async () => {
+    renderAs(manager);
+    await screen.findByText('Bob task');
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await userEvent.keyboard('add a task{Enter}');
+    await waitFor(() => expect(screen.getByLabelText('Task title')).toHaveFocus());
+  });
+});
+
+describe('v2 - undo', () => {
+  test('finishing a task shows a toast and Undo reopens it and announces the result', async () => {
+    api.changeStatus.mockResolvedValue({});
+    api.reopenTask.mockResolvedValue({ ...aliceTask, status: 'In Progress' });
+    const doing = { ...aliceTask, status: 'In Progress' };
+    api.listTasks
+      .mockResolvedValueOnce([doing])
+      .mockResolvedValueOnce([{ ...doing, status: 'Done' }])
+      .mockResolvedValue([doing]);
+    renderAs(alice);
+    await userEvent.click(await screen.findByRole('button', { name: 'Finish “Alice task”' }));
+
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    expect(document.querySelector('.toast')).toHaveTextContent('“Alice task” moved to Done');
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(api.reopenTask).toHaveBeenCalledWith('t1'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument());
+    expect(screen.getAllByRole('status').some((el) => el.textContent.includes('Reopened “Alice task”'))).toBe(true);
+    expect(await screen.findByRole('button', { name: 'Finish “Alice task”' })).toBeInTheDocument();
+  });
+
+  test('when undo fails the toast explains why', async () => {
+    api.changeStatus.mockResolvedValue({});
+    api.reopenTask.mockRejectedValue(new Error('Only the assignee or manager can reopen'));
+    const doing = { ...aliceTask, status: 'In Progress' };
+    api.listTasks.mockResolvedValueOnce([doing]).mockResolvedValue([{ ...doing, status: 'Done' }]);
+    renderAs(alice);
+    await userEvent.click(await screen.findByRole('button', { name: 'Finish “Alice task”' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not undo: Only the assignee or manager can reopen');
+  });
+
+  test('the toast can be dismissed without undoing', async () => {
+    api.changeStatus.mockResolvedValue({});
+    const doing = { ...aliceTask, status: 'In Progress' };
+    api.listTasks.mockResolvedValueOnce([doing]).mockResolvedValue([{ ...doing, status: 'Done' }]);
+    renderAs(alice);
+    await userEvent.click(await screen.findByRole('button', { name: 'Finish “Alice task”' }));
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+    expect(api.reopenTask).not.toHaveBeenCalled();
+  });
+});
+
+describe('v2 - focus mode', () => {
+  test('hides the page chrome, shows the focus strip, and returns on exit', async () => {
+    renderAs(manager);
+    await screen.findByText('Bob task');
+    expect(screen.getByRole('form', { name: 'Add a task' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Enter focus mode' }));
+    expect(screen.queryByRole('form', { name: 'Add a task' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Search tasks' })).not.toBeInTheDocument();
+    expect(screen.getByText('Focus mode')).toBeInTheDocument();
+    expect(screen.getByText('Bob task')).toBeInTheDocument();
+    expect(screen.getAllByRole('status').some((el) => el.textContent.includes('Focus mode on'))).toBe(true);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exit focus mode' }));
+    expect(await screen.findByRole('form', { name: 'Add a task' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search tasks' })).toBeInTheDocument();
+  });
+
+  test('the f key toggles focus mode and Escape leaves it when no task is open', async () => {
+    renderAs(alice);
+    await screen.findByText('Alice task');
+    await userEvent.keyboard('f');
+    expect(screen.getByText('Focus mode')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByText('Focus mode')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search tasks' })).toBeInTheDocument();
+  });
+
+  test('entering focus mode from a non-work view moves to the Docket', async () => {
+    api.report.mockResolvedValue({ projectId: 'p1', total: 2, byStatus: { 'To Do': 2, 'In Progress': 0, Done: 0 }, overdue: [] });
+    renderAs(manager);
+    await screen.findByText('Bob task');
+    await userEvent.click(screen.getByRole('button', { name: 'Report' }));
+    await screen.findByTestId('stage-total');
+    await userEvent.keyboard('f');
+    expect(screen.getByText('Focus mode')).toBeInTheDocument();
+    expect(screen.getByText('Bob task')).toBeInTheDocument();
+  });
+
+  test('the palette works by shortcut in focus mode and choosing a non-work view leaves focus mode', async () => {
+    api.workload.mockResolvedValue({
+      projectId: 'p1',
+      members: [{ assigneeId: alice.id, name: alice.name, todo: 1, doing: 0, done: 0, open: 1, late: 0, dueSoon: 0, completedLast7Days: 0 }],
+      totals: { open: 1, late: 0, done: 0, dueSoon: 0 },
+    });
+    renderAs(manager);
+    await screen.findByText('Bob task');
+    await userEvent.click(screen.getByRole('button', { name: 'Enter focus mode' }));
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await userEvent.keyboard('workload{Enter}');
+    expect(await screen.findByRole('table', { name: 'Open work by person' })).toBeInTheDocument();
+    expect(screen.queryByText('Focus mode')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Share project' })).toBeInTheDocument();
+  });
+});

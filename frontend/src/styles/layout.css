@@ -36,9 +36,19 @@
   font-size: var(--t-2xs); font-weight: 600; line-height: 1.125rem;
 }
 
-.who { margin-left: auto; display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.masthead__tools { margin-left: auto; display: flex; align-items: center; gap: var(--s-1); }
+.masthead__tool { padding-inline: var(--s-2); gap: var(--s-1); }
+.masthead__tool-label { display: none; }
+@media (min-width: 1180px) { .masthead__tool-label { display: inline; } }
+.who { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
 .who__name { font-size: var(--t-sm); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who__role { font-size: var(--t-xs); color: var(--ink-3); text-transform: capitalize; }
+
+/* v2 — focus mode masthead: brand, where you are, and the way out. */
+.masthead--focus { min-height: 3.25rem; gap: var(--s-4); }
+.masthead__focus { margin-right: auto; display: flex; align-items: baseline; gap: var(--s-3); min-width: 0; }
+.masthead__focus-project { font-family: var(--font-display); font-size: var(--t-lg); font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.masthead__exit-focus { flex-shrink: 0; }
 
 /* ---------- Page + workspace (list column + optional task sheet) ---------- */
 .page { max-width: var(--page-max); margin: 0 auto; padding: var(--s-5) var(--s-5) var(--s-7); }
@@ -102,3 +112,8 @@
 .skip { position: fixed; left: var(--s-3); top: var(--s-2); z-index: 100; padding: var(--s-2) var(--s-3); background: var(--action); color: var(--action-text); border-radius: var(--r-1); font-size: var(--t-sm); transform: translateY(-200%); }
 .skip:focus { transform: none; }
 .main:focus { outline: none; }
+
+/* v2 — focus mode trims the page to the work itself. */
+.app--focus .page { max-width: 54rem; padding-top: var(--s-5); }
+.app--focus .sheet { top: calc(3.25rem + var(--s-4)); max-height: calc(100dvh - 3.25rem - var(--s-6)); }
+.app--focus .docket__group + .docket__group { margin-top: var(--s-5); }
