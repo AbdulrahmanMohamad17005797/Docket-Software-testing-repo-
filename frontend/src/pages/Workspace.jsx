@@ -11,6 +11,7 @@ import Docket from '../components/Docket';
 import FilterBar from '../components/FilterBar';
 import InboxView from '../components/InboxView';
 import Masthead from '../components/Masthead';
+import ProjectPulse from '../components/ProjectPulse';
 import QuickAdd from '../components/QuickAdd';
 import ReportView from '../components/ReportView';
 import ShareDialog from '../components/ShareDialog';
@@ -257,21 +258,27 @@ export default function Workspace() {
               <>
                 {!focusMode && (
                   <div className="page-head">
-                    <h1 className="page-title">
-                      {projects.length > 1 ? (
-                        <>
-                          <label className="sr-only" htmlFor="project-select">Project</label>
-                          <select id="project-select" className="project-select" value={projectId ?? ''} onChange={(event) => changeProject(event.target.value)}>
-                            {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                          </select>
-                        </>
-                      ) : project.name}
-                    </h1>
-                    <p className="summary">
-                      <span><strong>{summary.open}</strong> open</span>
-                      {summary.late > 0 && <span className="summary__late"><strong>{summary.late}</strong> late</span>}
-                      <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
-                    </p>
+                    <div className="page-head__title">
+                      <p className="page-head__kicker">Work register</p>
+                      <h1 className="page-title">
+                        {projects.length > 1 ? (
+                          <>
+                            <label className="sr-only" htmlFor="project-select">Project</label>
+                            <select id="project-select" className="project-select" value={projectId ?? ''} onChange={(event) => changeProject(event.target.value)}>
+                              {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                            </select>
+                          </>
+                        ) : project.name}
+                      </h1>
+                    </div>
+                    <div className="page-head__signals">
+                      <ProjectPulse tasks={tasks} />
+                      <p className="summary">
+                        <span><strong>{summary.open}</strong> open</span>
+                        {summary.late > 0 && <span className="summary__late"><strong>{summary.late}</strong> late</span>}
+                        <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
+                      </p>
+                    </div>
                   </div>
                 )}
 

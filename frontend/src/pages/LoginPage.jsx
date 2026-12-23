@@ -50,11 +50,12 @@ export default function LoginPage() {
             <span className="rail__step"><StageGlyph status="Done" size={20} />Done</span>
           </div>
         </div>
-        <span />
+        <p className="login__foot">Only the assignee moves a task forward; the register shows everyone where it stands.</p>
       </section>
 
       <section className="login__panel">
         <form className="login__form" onSubmit={submit}>
+          <p className="eyebrow login__eyebrow">Workspace access</p>
           <h2>Sign in</h2>
           {notice && <InlineMessage tone="notice">{notice}</InlineMessage>}
           <div className="field">

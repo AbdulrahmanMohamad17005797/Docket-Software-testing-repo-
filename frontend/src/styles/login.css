@@ -1,37 +1,71 @@
-.login { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+/* Login: the cover of the register on the left, the access slip on the right. Flat stock, no glow. */
+.login {
+  min-height: 100vh; min-height: 100dvh; display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  background: var(--bg); overflow: hidden;
+}
 .login__intro {
-  position: relative; overflow: hidden;
-  padding: var(--s-7) var(--s-7) var(--s-6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7);
-  border-right: 1px solid var(--rule-strong);
-  background-image: repeating-linear-gradient(180deg, transparent 0 2.55rem, var(--rule-soft) 2.55rem 2.6rem);
-  background-position: 0 2.25rem;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 3rem;
+  padding: clamp(2rem, 5vw, 4rem);
+  background: var(--rail);
+  border-right: 1px solid var(--rule);
 }
-.login__intro > * { position: relative; }
-.login__statement { font-family: var(--font-display); font-size: clamp(2.5rem, 5.4vw, 4.25rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; max-width: 13ch; text-wrap: balance; }
-.login__statement em { font-style: italic; white-space: nowrap; }
-.login__lede { margin-top: var(--s-5); max-width: 34rem; color: var(--ink-2); font-size: var(--t-md); }
-.rail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); margin-top: var(--s-6); }
-.rail__step { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; font-size: var(--t-sm); }
-.rail__line { width: 2.5rem; height: 1px; background: var(--rule-strong); }
-.login__foot { font-size: var(--t-xs); color: var(--ink-3); }
+.login__intro .brand { padding: 0; }
+.login__intro .brand__name { font-size: 1.55rem; }
+.login__statement {
+  font-family: var(--font-display); font-size: clamp(2.7rem, 5.5vw, 4.65rem); font-weight: 700;
+  line-height: 0.96; letter-spacing: -0.055em; color: var(--ink); max-width: 12ch; text-wrap: balance;
+}
+.login__statement em { font-style: normal; color: var(--signal); white-space: nowrap; }
+.login__lede { margin-top: 1.4rem; max-width: 32rem; color: var(--ink-2); font-size: 0.95rem; line-height: 1.65; }
 
-.login__panel { display: grid; place-items: center; padding: var(--s-6) var(--s-5); background: rgb(251 249 243 / 0.55); }
-.login__form {
-  width: min(23rem, 100%); display: grid; gap: var(--s-4);
-  padding: var(--s-6); background: var(--sheet);
-  border: 1px solid var(--rule-strong); border-radius: var(--r-2);
-  box-shadow: var(--lift-sm);
+/* The three stages as an indexed rail: 01 [glyph] To Do — 02 [glyph] In progress — 03 [glyph] Done */
+.rail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; margin-top: 2rem; counter-reset: step; }
+.rail__step {
+  counter-increment: step;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.8rem 0.5rem 0.65rem;
+  background: var(--bg); border: 1px solid var(--rule-strong); border-radius: var(--r-1);
+  font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--ink);
 }
-.login__form h2 { font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
-.login__form > .btn { margin-top: var(--s-1); }
-.demo { border-top: 1px solid var(--rule); padding-top: var(--s-3); display: grid; gap: var(--s-2); }
-.demo__label { font-size: var(--t-xs); color: var(--ink-3); }
-.demo__row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.rail__step::before {
+  content: counter(step, decimal-leading-zero);
+  font-size: 0.56rem; font-weight: 600; color: var(--signal); letter-spacing: 0.04em;
+}
+.rail__line { width: 1.5rem; height: 1px; background: var(--rule-strong); }
+.login__foot {
+  font-family: var(--font-mono); font-size: 0.6rem; line-height: 1.7; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-3); max-width: 36rem;
+}
+
+.login__panel { display: grid; place-items: center; padding: clamp(1.5rem, 5vw, 3rem); background: var(--bg); }
+.login__form {
+  width: min(23.5rem, 100%); display: grid; gap: 0.95rem;
+  padding: 1.35rem 0 0; border-top: 2px solid var(--signal);
+}
+.login__eyebrow { margin-bottom: -0.4rem; }
+.login__form h2 {
+  font-family: var(--font-display); font-size: 2.1rem; font-weight: 650;
+  letter-spacing: -0.045em; line-height: 1; color: var(--ink); margin-bottom: 0.2rem;
+}
+.login__form > .btn { margin-top: 0.25rem; min-height: 2.8rem; }
+.login__form .input { height: 2.65rem; }
+.demo { border-top: 1px solid var(--rule); padding-top: 0.9rem; display: grid; gap: 0.55rem; margin-top: 0.35rem; }
+.demo__label { font-size: 0.72rem; color: var(--ink-3); line-height: 1.5; }
+.demo__row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.demo__row .btn { flex: 1 1 6.5rem; border-radius: var(--r-1); min-height: 2.25rem; }
 
 @media (max-width: 860px) {
-  .login { grid-template-columns: 1fr; }
-  .login__intro { border-right: 0; border-bottom: 1px solid var(--rule-strong); padding: var(--s-6) var(--s-5) var(--s-5); gap: var(--s-5); }
-  .login__statement { font-size: clamp(2.25rem, 9vw, 3.25rem); }
-  .login__panel { padding: var(--s-5) var(--s-4) var(--s-7); }
-  .login__form { padding: var(--s-5); }
+  .login { grid-template-columns: 1fr; overflow: visible; }
+  .login__intro { border-right: 0; border-bottom: 1px solid var(--rule); padding: 1.4rem 1.15rem 1.65rem; gap: 1.8rem; }
+  .login__statement { font-size: clamp(2.2rem, 9vw, 3rem); }
+  .login__lede { margin-top: 1rem; font-size: 0.9rem; }
+  .rail { margin-top: 1.15rem; }
+  .login__panel { padding: 1.6rem 1.15rem 2.5rem; }
+  .login__form { width: 100%; padding-top: 1.15rem; }
+}
+@media (max-width: 560px) {
+  .rail__line { display: none; }
+  .rail { gap: 0.5rem; }
 }

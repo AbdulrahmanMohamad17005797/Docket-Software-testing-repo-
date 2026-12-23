@@ -8,7 +8,7 @@ export default function StageGlyph({ status, size = 18 }) {
       {slug === 'done' ? (
         <>
           <circle cx="10" cy="10" r="7.25" fill="currentColor" />
-          <path d="M6.6 10.2l2.4 2.4 4.5-5" fill="none" stroke="#fbf9f3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M6.6 10.2l2.4 2.4 4.5-5" fill="none" stroke="var(--bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </>
       ) : (
         <>

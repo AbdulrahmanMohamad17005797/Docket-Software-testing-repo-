@@ -6,12 +6,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background-color: var(--paper);
-  /* A barely-there laid-paper grain: two offset warm gradients, no image file. */
-  background-image:
-    radial-gradient(1200px 600px at 12% -10%, rgb(255 255 255 / 0.42), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgb(214 207 191 / 0.22), transparent 55%);
-  background-attachment: fixed;
+  background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--t-md);
@@ -21,21 +16,31 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-::selection { background: rgb(138 82 0 / 0.18); }
+::selection { background: rgb(212 242 88 / 0.28); color: var(--ink); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 2px; border: 2px solid transparent; background-clip: content-box; }
 
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-h1, h2, h3 { font-weight: 600; line-height: 1.2; }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
+select option { background: #121613; color: var(--ink); }
 
 /* Visible focus for everything interactive; never removed without replacement. */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: var(--r-1);
 }
 
 .sr-only {
@@ -49,13 +54,14 @@ button:disabled { cursor: default; }
 }
 
 .muted { color: var(--ink-3); }
-.display { font-family: var(--font-display); font-optical-sizing: auto; }
+.display { font-family: var(--font-display); }
 
-/* Small-caps section labels used across sheets, ledgers and cards. */
+/* Small tracked register labels used across sheets, ledgers and panels. */
 .eyebrow {
-  font-size: var(--t-2xs);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: var(--tracking-caps);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
 }

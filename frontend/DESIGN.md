@@ -1,4 +1,4 @@
-# Docket — design direction
+# Docket — design direction: Night Dispatch
 
 > Built from the project's own workflows. Every control calls a real endpoint; the v2 backend endpoints are additive.
 
@@ -7,53 +7,96 @@
 - **Manager** — "Who is on what, what is late, and what do I assign next?" They add tasks, set repeats, read the report.
 
 ## Personality
-Focused · precise · calm · tactile · quietly editorial.
+Nocturnal · exact · composed · legible · quietly editorial. A working register kept on a night desk, not a dashboard.
 
-## Visual premise: a working docket on paper
-A docket is the list of things that must be dealt with, kept in order of urgency. The interface is that sheet: warm paper
-surfaces, ink-black type, hairline rules instead of boxes, and one rule that never changes — **every task is in one of three
-stages, and only its assignee moves it forward.**
+## Visual premise
+A docket is the list of things that must be dealt with, kept in order of urgency. **Night Dispatch** renders that idea as
+a flat ink-and-bone register: warm soot/graphite surfaces, bone text, hairline rules instead of cards, mono indices, and
+one highlighter-lime signal reserved for action, focus and the live mark. The organising rule never changes —
+**every task is in one of three stages, and only its assignee moves it forward.**
+
+What the look deliberately avoids: purple/blue gradients, glass blur, rounded bubbles, pill buttons, floating cards,
+ornamental grids, glowing orbs, emoji, generic metric tiles and decorative charts. Depth is reserved for things that
+actually sit above the page (task sheet, dialogs, toast); everything on the register is flat stock separated by rules.
 
 ## Hierarchy of the main screen (Docket)
 1. **What is late / due today** — the list is grouped by urgency (Overdue, Today, Next 7 days, Later, Done), not by status.
 2. **The next action** — one plain button per row ("Start" / "Finish"), only where the user is allowed to act.
 3. **Everything else** — assignee, priority, repeat, stage word — in a quiet second line.
 
+## Signature: Project Pulse
+The task register is a living structure under pressure, so the page header carries a **Project Pulse**: one thin
+vertical beat per task, ordered left to right from **overdue → blocked → in progress → to do → done**.
+
+- **Encoding** — beat height encodes stage pressure (late tallest, then in progress, to do, done lowest); tone repeats the
+  stage colour that is already paired with a glyph and word everywhere else; **blocked** is a hollow beat (outline only)
+  so dependency pressure is visible without adding another colour.
+- **Deterministic** — pure function `projectPulse(tasks, now)` in `frontend/src/domain/taskView.js`; ties sort by due
+  date, title, then id, so the strip never reshuffles for identical data or between renders.
+- **Honest** — it is not a chart of unsupported precision and it never replaces conventional counts. The exact numbers
+  sit directly underneath in the `.summary` line (open, late, members), and the strip exposes one accessible
+  `role="img"` label: `Project pulse: X open, Y late, Z blocked, W done.` A caption reads `Pulse`, appending `N blocked`
+  only when blocked > 0. It is one small inline SVG-free flex strip, redrawn with CSS only (no animation library).
+- **Twice** — the same component appears in the Workspace page header and on the public shared-project header so
+  readers and managers read the same shape.
+- Kept because it answers "where is the pressure?" in under a second without duplicating the report, and because its
+  sorted beats make task pressure feel like a living register rather than a decorative sparkline.
+
 ## Signature details
-- **Stage glyph** — an empty, half-filled and filled circle. It is the same mark in the logo, rows, board lanes, the task sheet
-  and the report, so the product's single rule is visible everywhere.
+- **Stage glyph** — an empty, half-filled and filled circle. It is the same mark in the logo, rows, board lanes, the
+  task sheet and the report, so the product's single rule is visible everywhere. Info panels punch the glyph out with
+  `--bg`, never white.
+- **Three-beat brand mark** — a compact framed mark with three vertical stage beats (hollow, half, solid) beside the
+  Docket wordmark, followed by a small lime square as the register's "live" tick.
 - **Priority is not status** — priority is three ascending bars (shape + word), stage is the circle (shape + word),
   lateness is vermilion text with an alert mark. They never share a colour or a shape.
-- **Ledger report** — stage counts as ruled ledger lines with proportional hairline bars and a summed total, not stat cards.
+- **Index rail** — desktop navigation is a quiet left rail (`INDEX`) with CSS-counter indices `01 Docket … 05 Report`;
+  active items get a lime hairline and a dark well, not a pill. On tablets it becomes a top register bar, on phones a
+  bottom index with icon + word.
+- **Ruled register report** — stage counts as ruled ledger lines with proportional hairline bars and a summed total, not
+  stat cards; the stage ring is a stamped dial with a flat dial and hairline ring; the 7-day completion columns are
+  plain bars that share a baseline.
+- **Working sheet** — the task panel is a single sheet with a stage-coloured top rule, mono section labels and ruled
+  comment entries; the dialog family uses a lime top lip.
 
-## Tokens
+## Tokens (`frontend/src/styles/tokens.css`, v3)
 | Role | Value | Notes |
 |---|---|---|
-| Paper / Sheet / Sunk | `#F2EEE4` / `#FBF9F3` / `#E8E2D3` | page / working surface / hover & wells |
-| Ink / Ink-2 / Ink-3 | `#1D1B17` / `#4A453A` / `#625C4D` | text 14.8 / 8.2 / 5.7 : 1 on paper |
-| Rule / Rule-strong | `#D6CFBF` / `#8C8370` | hairlines / control outlines (3.2 : 1) |
-| Action | `#1D1B17` on `#FBF9F3` | typewriter-black primary button, 16.3 : 1 |
-| To Do / In progress / Done | `#4A453A` / `#8A5200` / `#2A6339` | each ≥ 5.5 : 1 on paper |
-| Late | `#AE2E16` (tint `#F6E2DB`) | ≥ 5.2 : 1 |
-| Focus ring | `#1F4FD1` | 2 px, offset 2 px, on every interactive element |
-| Type | Newsreader (display) + IBM Plex Sans (UI) | tabular numerals for dates and counts |
-| Radius | 3 px controls, 6 px sheets and dialogs | no pills, no shadows except layers (sheet, dialog) |
+| Page / Rail / Surface / Sheet / Sunk | `#0c0f0d` / `#0a0d0b` / `#121613` / `#111512` / `#0e120f` | soot stock, flat |
+| Ink / Ink-2 / Ink-3 / Ink-4 | `#f4f1e6` / `#c9cdc1` / `#a4ada1` / `#858e84` | 16.4 / 11.7 / 8.3 / 5.5 : 1 on page |
+| Rule-soft / Rule / Rule-strong | `#1b221c` / `#29332b` / `#5f7263` | hairlines / control outlines (≥ 3 : 1) |
+| Signal / Signal-hover / on-signal | `#d4f258` / `#e2fa82` / `#0b0f0a` | one highlighter-lime; 15.4 : 1 on signal |
+| To Do / In progress / Done | `#8ec5e8` / `#f0b64d` / `#74c9a2` | each ≥ 8 : 1 on page; always shape + word too |
+| Late / Late-strong | `#ff6b5e` / `#ff9b90` | strong text ≥ 8 : 1 |
+| Focus ring | `var(--signal)` | 2 px, offset 2–3 px on every interactive element |
+| Type | Bricolage Grotesque Variable (display) · Instrument Sans Variable (UI) · JetBrains Mono Variable (indices, dates, counts) | self-hosted via `@fontsource-variable/*` |
+| Radius | 4 px controls, 6 px sheets/dialogs, 1–2 px beat/bar ends | no pills (`--r-pill` exists only as a legacy alias); no balloon cards |
+| Motion | `--dur-fast` 120 ms, `--dur` 180 ms, `--dur-slow` 260 ms; ease-out | all collapse under `prefers-reduced-motion: reduce` |
 
-## Design-system v2 refinements
-The editorial-ledger direction is kept; v2 sharpens the craft rather than rebooting:
-- **Paper with depth** — a fixed, barely-there warm grain on `body` plus a translucent, blurred masthead so content
-  scrolls beneath the rule.
-- **Type scale** — added `--t-2xs`, `--t-3xl`, `--tracking-caps` and a clamp-sized display page title; task titles
-  use Newsreader on the docket and board so the list reads like a printed register.
-- **Editorial labels** — every small heading/label uses the same tracked uppercase `.eyebrow` treatment; facts and
-  ledger headers share it.
-- **Tactile controls** — inputs have an inset hairline and soft focus halo; buttons lift by one pixel, press down on
-  activation, and keep a visible focus ring. Primary action stays typewriter black.
-- **Ruled surfaces** — login intro has a faint rule line every 2.6 rem, the summary uses middle-dot separators, and
-  sheets/dialogs use the new `--lift-sm` / `--lift` layers.
-- **Shared badges** — `.badge` plus late/done/doing/blocked variants for the v2 features (dependencies, activity,
-  workload, share links).
-- **Motion tokens** — `--dur-fast`, `--dur`, `--dur-slow`; all still collapse under `prefers-reduced-motion`.
+Legacy token names (`--paper`, `--sheet`, `--sunk`, `--action`, `--focus`, `--glow`…) are kept as aliases mapped to the
+Night Dispatch palette so no component references an undefined variable.
+
+## Layout and responsive behaviour
+- **Large desktop (≥ 961 px)** — fixed 15 rem left index rail; page content flows in one wide register; the task sheet
+  sits as a sticky second column on wide screens.
+- **Laptop** — sheet becomes a right-side drawer over the register with a scrim, full-height and scrollable.
+- **Tablet (≤ 960 px)** — rail collapses to a sticky top register bar (brand, index tabs, tools); sheet is a drawer.
+- **Phone (≤ 720 px)** — top bar keeps only brand and icon tools with accessible names; the `.views` nav docks to the
+  bottom edge (bottom edge at the viewport bottom, `min-height: 4rem`), quick-add stacks into single-column fields, the
+  filter panel is collapsible behind a **Filters** toggle, board lanes become a horizontal snap strip, the task sheet
+  takes the full viewport width, and the toast lifts above the bottom nav. Docket rows recompose into a
+  `stage / main / due+action` grid with no horizontal page scroll.
+- **Touch** — header tools and nav targets grow to 44 px minimum on coarse pointers; the search `/` key hint is hidden.
+
+## Accessibility
+- WCAG 2.2 AA target: visible 2 px focus ring on every interactive element (including segmented radios and title
+  buttons), 4.5 : 1 text contrast, ≥ 3 : 1 control boundaries.
+- Information is never encoded by colour alone: stage = glyph + word + colour; priority = bars + word; blocked = badge
+  with icon + text; late = alert icon + words; Project Pulse = ordered shape + accessible summary.
+- Motion respects `prefers-reduced-motion`; dialogs are native `<dialog>`; toasts announce errors as alerts; skip link
+  to the main content on every app page; reduced-chrome focus mode keeps a labelled quiet strip.
+- axe-core (WCAG 2.1 A/AA on live dev pages) is part of the E2E suite and covers login, Docket, task sheet, board,
+  inbox, report, workload, palette, share dialog, focus mode and the shared public page.
 
 ## Information architecture
 `Docket` (grouped list) · `Board` (three stage lanes) · `Inbox` (notifications) · `Report` (managers only) ·

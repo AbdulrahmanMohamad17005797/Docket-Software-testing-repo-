@@ -154,7 +154,7 @@ export default function TaskSheet({ task, project, user, isManager, busy, tasks 
   }
 
   return (
-    <aside className="sheet" aria-label="Task details">
+    <aside className={`sheet sheet--${stage.slug}`} aria-label="Task details">
       <header className="sheet__head">
         <div>
           <p className="sheet__stage"><StageGlyph status={task.status} size={16} /><span>{stage.label}</span></p>

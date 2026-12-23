@@ -8,6 +8,7 @@ import InlineMessage from '../components/ui/InlineMessage';
 import Person from '../components/ui/Person';
 import PriorityMark from '../components/ui/PriorityMark';
 import StageGlyph from '../components/ui/StageGlyph';
+import ProjectPulse from '../components/ProjectPulse';
 
 /**
  * v2 — the public read-only page behind /s/:token. No login, no controls: just the project's
@@ -81,11 +82,14 @@ export default function SharedProjectPage({ token }) {
               {project.members.map((member) => member.name).join(' · ') || 'No members listed'}
             </p>
           </div>
-          <p className="summary shared__summary">
-            <span><strong>{open}</strong> open</span>
-            <span><strong>{done}</strong> done</span>
-            <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
-          </p>
+          <div className="shared__signals">
+            <ProjectPulse tasks={tasks} />
+            <p className="summary shared__summary">
+              <span><strong>{open}</strong> open</span>
+              <span><strong>{done}</strong> done</span>
+              <span><strong>{project.members.length}</strong> {project.members.length === 1 ? 'member' : 'members'}</span>
+            </p>
+          </div>
         </div>
 
         {tasks.length === 0 ? (

@@ -72,8 +72,10 @@ also backend-first and test-first (see `docs/V2.md`):
   the public `/s/:token` page has no login or controls.
 - **Focus mode** — `f`, the masthead button or the palette hides the page chrome and quick-add/filter bar and shows a quiet
   strip with the project name; `Esc` leaves.
-- **Design-system v2** — the editorial-ledger look is refined with a paper grain, translucent masthead, new type/spacing/
-  motion tokens, serif task titles, inert badges and consistent focus rings; see `frontend/DESIGN.md`.
+- **Design system — Night Dispatch** — the whole interface is a flat soot/bone register with one highlighter-lime signal,
+  hairline rules, mono indices, Bricolage Grotesque / Instrument Sans / JetBrains Mono, a left index rail on desktop
+  and bottom index on phones, and **Project Pulse**, a deterministic one-beat-per-task pressure strip in the project
+  header; see `frontend/DESIGN.md`.
 
 The normal stage action stays one-way (`To Do → In Progress → Done`); going back from Done is the explicit **Reopen task**
 action for the assignee or project manager (also offered as **Undo** after finishing). Creating projects is still not
@@ -94,7 +96,7 @@ offered because the API does not support it. Search, filters and grouping run on
 | Level | Where | Command | What it checks |
 |---|---|---|---|
 | Backend unit + API | `backend/tests` (34 suites, 243 tests) | `cd backend && npm run test:coverage` | services, domain rules, patterns, HTTP API, v2 activity/dependencies/workload/share/reopen/seed; fails below 70 % coverage (NFR5) |
-| Front-end unit / component / integration | `frontend/src/**/*.test.*` (25 files, 209 tests) | `cd frontend && npm test` | domain logic (grouping, filters, dates, palette, share), every component, and the whole workspace against a mocked API |
+| Front-end unit / component / integration | `frontend/src/**/*.test.*` (26 files, 215 tests) | `cd frontend && npm test` | domain logic (grouping, filters, dates, palette, share, Project Pulse), every component, and the whole workspace against a mocked API |
 | End-to-end (real browser) | `frontend/e2e` (17 spec files, 46 tests) | `cd frontend && npx playwright install && npm run test:e2e` | the whole stack through the UI per user story, v2 palette/undo/focus/dependencies/activity/workload/share, keyboard use, errors and 360 px |
 | Accessibility scan | `frontend/e2e/a11y.spec.js` | included in `npm run test:e2e` | automated WCAG 2.1 A/AA scan (axe) of login, docket, task panel, delete dialog, board, inbox, report, workload, command palette, share dialog, focus mode, public share page and the phone layout |
 | Performance / load (k6) | `perf/` (2 k6 scripts; saved runs in `perf/results/`) | `k6 run perf/k6-read.js` (see `perf/README.md`) | read and write latency under concurrency on the live deployment: p95 174 ms at 10 users, 0 % errors; cold start p95 3.6 s (`docs/PERFORMANCE.md`) |

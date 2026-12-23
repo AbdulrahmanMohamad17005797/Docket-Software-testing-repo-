@@ -1,47 +1,63 @@
-/* Docket design tokens v2 — editorial ledger, one light theme, deliberately (no half-dark mode). */
+/* Docket design tokens v3 — Night Dispatch.
+   Warm soot, bone ink, one highlighter-lime signal. Flat stock, hairline rules, no gradients. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   /* Surfaces */
-  --paper: #f2eee4;
-  --paper-deep: #ebe6d8;
-  --sheet: #fbf9f3;
-  --sunk: #e8e2d3;
-  --sunk-2: #ded6c4;
+  --bg: #0c0f0d;
+  --bg-deep: #080a09;
+  --paper: #0c0f0d;
+  --paper-deep: #101411;
+  --rail: #0a0d0b;
+  --surface: #121613;
+  --surface-2: #171c18;
+  --surface-3: #1e2520;
+  --sheet: #111512;
+  --sunk: #0e120f;
+  --sunk-2: #151b16;
 
   /* Ink */
-  --ink: #1d1b17;
-  --ink-2: #4a453a;
-  --ink-3: #625c4d;
-  --ink-4: #857d6b;
+  --ink: #f4f1e6;
+  --ink-2: #c9cdc1;
+  --ink-3: #a4ada1;
+  --ink-4: #858e84;
 
   /* Rules */
-  --rule-soft: #e4ded0;
-  --rule: #d6cfbf;
-  --rule-strong: #8c8370;
+  --rule-soft: #1b221c;
+  --rule: #29332b;
+  --rule-strong: #5f7263;
+
+  /* Signal — the single highlighter colour, reserved for action, focus and the live mark. */
+  --signal: #d4f258;
+  --signal-hover: #e2fa82;
+  --signal-soft: rgb(212 242 88 / 0.13);
+  --signal-line: rgb(212 242 88 / 0.45);
+  --on-signal: #0b0f0a;
+
+  /* Stages (always paired with a glyph and a word) */
+  --todo: #8ec5e8;
+  --doing: #f0b64d;
+  --done: #74c9a2;
+  --todo-tint: rgb(142 197 232 / 0.12);
+  --doing-tint: rgb(240 182 77 / 0.13);
+  --done-tint: rgb(116 201 162 / 0.12);
+
+  /* Lateness */
+  --late: #ff6b5e;
+  --late-strong: #ff9b90;
+  --late-tint: rgb(255 107 94 / 0.12);
 
   /* Action and focus */
-  --action: #1d1b17;
-  --action-hover: #000;
-  --action-text: #fbf9f3;
-  --focus: #1f4fd1;
-  --focus-soft: rgb(31 79 209 / 0.16);
-
-  /* Stage colours (always paired with a glyph and a word) */
-  --todo: #4a453a;
-  --doing: #8a5200;
-  --doing-tint: #f7edcf;
-  --done: #2a6339;
-  --done-tint: #e4efe3;
-
-  /* Lateness / danger */
-  --late: #ae2e16;
-  --late-strong: #8f2410;
-  --late-tint: #f6e2db;
+  --action: #d4f258;
+  --action-hover: #e2fa82;
+  --action-text: #0b0f0a;
+  --focus: #d4f258;
+  --focus-soft: rgb(212 242 88 / 0.22);
 
   /* Type */
-  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --t-2xs: 0.6875rem;
   --t-xs: 0.8125rem;
   --t-sm: 0.875rem;
@@ -50,7 +66,7 @@
   --t-xl: 1.75rem;
   --t-2xl: 2.75rem;
   --t-3xl: 3.75rem;
-  --tracking-caps: 0.075em;
+  --tracking-caps: 0.12em;
 
   /* Spacing (4 px base) */
   --s-1: 0.25rem;
@@ -62,24 +78,27 @@
   --s-7: 3rem;
   --s-8: 4rem;
 
-  /* Shape */
-  --r-1: 3px;
+  /* Shape — squared stock, never balloons */
+  --r-1: 4px;
   --r-2: 6px;
   --r-3: 10px;
+  --r-pill: 999px;
 
-  /* Layers: the only place shadows are used */
-  --lift-sm: 0 1px 2px rgb(29 27 23 / 0.08), 0 4px 12px rgb(29 27 23 / 0.06);
-  --lift: 0 18px 44px rgb(29 27 23 / 0.18), 0 2px 5px rgb(29 27 23 / 0.10);
+  /* Layers: shadows are for things that actually sit above the page, not for rows. */
+  --lift-sm: 0 1px 0 rgb(0 0 0 / 0.35);
+  --lift: 0 28px 70px rgb(0 0 0 / 0.62), 0 0 0 1px rgb(255 255 255 / 0.03);
+  --glow: 0 0 0 1px var(--signal-line);
 
   /* Motion */
   --dur-fast: 90ms;
-  --dur: 150ms;
-  --dur-slow: 260ms;
+  --dur: 140ms;
+  --dur-slow: 220ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Layout */
+  --rail-w: 15rem;
   --masthead-h: 3.5rem;
-  --nav-h: 3.5rem;
-  --sheet-w: 28rem;
-  --page-max: 78rem;
+  --nav-h: 4rem;
+  --sheet-w: 27.5rem;
+  --page-max: 92rem;
 }

@@ -124,6 +124,44 @@ export function blockingTasks(task, tasks) {
   return ids.map((id) => byId.get(id)).filter((item) => item && item.status !== 'Done');
 }
 
+/**
+ * v3 — the project's condition as a sequence of one beat per task, ordered from pressure to resolution:
+ * overdue, blocked, in progress, to do, done. Pure and deterministic; it never invents a metric.
+ * The beat heights and hollow blocked marks are rendered by ProjectPulse.
+ */
+export function projectPulse(tasks, now = new Date()) {
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  const isBlockedNow = (task) =>
+    task.status !== 'Done' && (task.blockedBy ?? []).some((id) => {
+      const blocker = byId.get(id);
+      return blocker && blocker.status !== 'Done';
+    });
+
+  const stats = { open: 0, late: 0, blocked: 0, done: 0 };
+  const beats = tasks.map((task) => {
+    const done = task.status === 'Done';
+    const late = isOverdue(task, now);
+    const blocked = isBlockedNow(task);
+    if (done) {
+      stats.done += 1;
+    } else {
+      stats.open += 1;
+      if (late) stats.late += 1;
+      if (blocked) stats.blocked += 1;
+    }
+    const tone = done ? 'done' : late ? 'late' : task.status === 'In Progress' ? 'doing' : 'todo';
+    const rank = done ? 4 : late ? 0 : blocked ? 1 : task.status === 'In Progress' ? 2 : 3;
+    const due = new Date(task.dueDate).getTime() || 0;
+    return { id: task.id, tone, blocked, rank, due, title: task.title ?? '' };
+  }).sort((a, b) => a.rank - b.rank || a.due - b.due || a.title.localeCompare(b.title) || String(a.id).localeCompare(String(b.id)));
+
+  return {
+    beats: beats.map(({ id, tone, blocked }) => ({ id, tone, blocked })),
+    ...stats,
+    total: tasks.length,
+  };
+}
+
 /** v2 — can this task move forward right now? (the backend still enforces it) */
 export const isBlocked = (task, tasks) => blockingTasks(task, tasks).length > 0;
 

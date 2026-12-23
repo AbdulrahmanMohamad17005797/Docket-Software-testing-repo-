@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { activeFilterCount, applyFilters, blockingTasks, byUrgency, completionsByDay, groupTasks, initialFilters, isBlocked, stageBreakdown, summarize, workloadByPerson } from './taskView';
+import { activeFilterCount, applyFilters, blockingTasks, byUrgency, completionsByDay, groupTasks, initialFilters, isBlocked, projectPulse, stageBreakdown, summarize, workloadByPerson } from './taskView';
 import { alice, bob, daysFromNow, makeTask, manager } from '../test/fixtures';
 
 const tasks = [
@@ -137,5 +137,51 @@ describe('v2 - report chart helpers', () => {
       { status: 'Done', slug: 'done', count: 1, share: 25 },
     ]);
     expect(stageBreakdown().stages.map((s) => s.share)).toEqual([0, 0, 0]);
+  });
+});
+
+describe('v3 - projectPulse', () => {
+  const now = new Date('2026-11-10T09:00:00Z');
+
+  test('an empty project has no beats and zero counts', () => {
+    expect(projectPulse([], now)).toEqual({ beats: [], open: 0, late: 0, blocked: 0, done: 0, total: 0 });
+  });
+
+  test('one beat per task, ordered from pressure to resolution, with honest counts', () => {
+    const list = [
+      makeTask({ id: 'done-old', title: 'Done old', status: 'Done', dueDate: '2026-11-01T00:00:00Z' }),
+      makeTask({ id: 'todo', title: 'Todo', status: 'To Do', dueDate: '2026-11-20T00:00:00Z' }),
+      makeTask({ id: 'blocker', title: 'Blocker', status: 'In Progress', dueDate: '2026-11-12T00:00:00Z' }),
+      makeTask({ id: 'blocked', title: 'Blocked', status: 'To Do', dueDate: '2026-11-15T00:00:00Z', blockedBy: ['blocker', 'done-old', 'missing'] }),
+      makeTask({ id: 'overdue', title: 'Overdue', status: 'To Do', dueDate: '2026-11-08T00:00:00Z' }),
+      makeTask({ id: 'done-due', title: 'Done due', status: 'Done', dueDate: '2026-11-05T00:00:00Z' }),
+    ];
+    const before = ids(list);
+    const pulse = projectPulse(list, now);
+    expect(pulse.total).toBe(6);
+    expect(pulse).toMatchObject({ open: 4, late: 1, blocked: 1, done: 2 });
+    expect(pulse.beats.map((b) => b.id)).toEqual(['overdue', 'blocked', 'blocker', 'todo', 'done-old', 'done-due']);
+    expect(pulse.beats[0]).toEqual({ id: 'overdue', tone: 'late', blocked: false });
+    expect(pulse.beats[1]).toEqual({ id: 'blocked', tone: 'todo', blocked: true });
+    expect(pulse.beats[2]).toEqual({ id: 'blocker', tone: 'doing', blocked: false });
+    expect(pulse.beats[3]).toEqual({ id: 'todo', tone: 'todo', blocked: false });
+    expect(pulse.beats.slice(4).map((b) => b.tone)).toEqual(['done', 'done']);
+    expect(ids(list)).toEqual(before); // input untouched
+  });
+
+  test('Done tasks are never late or blocked, and equal ranks fall back to due date then title', () => {
+    const done = makeTask({ id: 'done', title: 'Done', status: 'Done', dueDate: '2026-11-01T00:00:00Z', blockedBy: ['open'] });
+    const open = makeTask({ id: 'open', title: 'Open', status: 'To Do', dueDate: '2026-11-20T00:00:00Z' });
+    const lateDone = makeTask({ id: 'late-done', title: 'Late done', status: 'Done', dueDate: '2026-11-01T00:00:00Z' });
+    const b = makeTask({ id: 'b', title: 'Beta', status: 'To Do', dueDate: '2026-11-20T00:00:00Z' });
+    const a = makeTask({ id: 'a', title: 'Alpha', status: 'To Do', dueDate: '2026-11-20T00:00:00Z' });
+    const early = makeTask({ id: 'early', title: 'Early', status: 'To Do', dueDate: '2026-11-19T00:00:00Z' });
+    const pulse = projectPulse([done, open, lateDone, b, a, early], now);
+    expect(pulse.late).toBe(0);
+    expect(pulse.blocked).toBe(0);
+    expect(pulse.beats.find((beat) => beat.id === 'done')).toEqual({ id: 'done', tone: 'done', blocked: false });
+    // open tasks ordered by due date, then title; done tasks follow.
+    expect(pulse.beats.map((beat) => beat.id)).toEqual(['early', 'a', 'b', 'open', 'done', 'late-done']);
+    expect(pulse.beats.find((beat) => beat.id === 'open').blocked).toBe(false); // its only blocker is itself/Done? open is referenced by done only, so not blocked
   });
 });
