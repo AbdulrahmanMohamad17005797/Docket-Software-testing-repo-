@@ -10,6 +10,7 @@ earlier Milestone 3 delivery passed 35/35 (`docs/tdd-log/14-e2e-production-mode.
 ## Live deployment on Vercel (free)
 
 **https://docket-lac.vercel.app** — manager `manager@example.com` / `password123` (demo buttons are shown on the login page).
+Live now: **Docket v2** with the v2 seed (Website Launch, 16 tasks, dependencies, history, comments, notifications).
 
 Vercel cannot run a long-lived `node src/server.js`, so the deployment uses the serverless entry point instead:
 
@@ -31,11 +32,20 @@ Environment variables (Vercel → Project → Settings → Environment Variables
 
 Deploy or update:
 
-```bash
-npm run build            # creates frontend/dist and public/ (public/ is uploaded by the CLI)
+```powershell
+# PowerShell (must match VITE_DEMO_ACCOUNTS in Vercel Production so asset hashes match the remote build):
+$env:VITE_DEMO_ACCOUNTS="true"; npm run build
+# macOS / Linux:
+# VITE_DEMO_ACCOUNTS=true npm run build
+
 vercel link --yes --project docket
 vercel deploy --prod --yes
 ```
+
+`npm run build` creates `frontend/dist` and copies it to `public/` (which is uploaded by the CLI and tracked in git).
+Set `VITE_DEMO_ACCOUNTS=true` for this local build: the Vercel Production build runs with that variable, and if the
+uploaded `public/index.html` references a different `index-*.js` hash than the remote build produces, `vercel build`
+fails with ENOENT for the old asset file name.
 
 Seed the database once (from the project folder; the machine's IP must be allowed in Atlas Network Access). The v2 seed
 creates 16 realistic tasks with history, dependencies and comments; if the database was seeded with an older version,
@@ -50,7 +60,7 @@ MONGO_URI="mongodb+srv://.../docket?retryWrites=true&w=majority" npm run seed
 ```
 
 Notes:
-- Keep `public/` in the upload. The Vercel Express preset only serves static files that were in the uploaded source, not files created during the remote build, so run `npm run build` before `vercel deploy` (or commit `public/`).
+- Keep `public/` in the upload. The Vercel Express preset only serves static files that were in the uploaded source, not files created during the remote build, so run `npm run build` with `VITE_DEMO_ACCOUNTS=true` before `vercel deploy` (or commit the matching `public/`).
 - Vercel Hobby runs the cron once a day; FR5's job therefore runs daily. The route rejects requests without `CRON_SECRET`.
 - The free plan is enough for the course demo; functions cold-start in about a second.
 
